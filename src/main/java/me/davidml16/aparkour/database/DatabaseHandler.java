@@ -1,8 +1,7 @@
 package me.davidml16.aparkour.database;
 
-import me.davidml16.aparkour.database.types.Database;
-
 import me.davidml16.aparkour.Main;
+import me.davidml16.aparkour.database.types.Database;
 import me.davidml16.aparkour.database.types.MySQL;
 import me.davidml16.aparkour.database.types.SQLite;
 import me.davidml16.aparkour.managers.ColorManager;
@@ -11,7 +10,7 @@ public class DatabaseHandler {
 
 	private Database database;
 
-	private Main main;
+	private final Main main;
 
 	public DatabaseHandler(Main main) {
 		this.main = main;

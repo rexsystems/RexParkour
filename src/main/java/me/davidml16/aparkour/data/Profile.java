@@ -1,23 +1,22 @@
 package me.davidml16.aparkour.data;
 
+import me.davidml16.aparkour.Main;
+import me.filoghost.holographicdisplays.api.hologram.Hologram;
+import org.bukkit.GameMode;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.UUID;
 
-import me.filoghost.holographicdisplays.api.hologram.Hologram;
-import org.bukkit.GameMode;
-import org.bukkit.inventory.ItemStack;
-
-import me.davidml16.aparkour.Main;
-import org.bukkit.potion.PotionEffect;
-
 public class Profile {
 
-	private Main main;
+	private final Main main;
 
-	private UUID uuid;
+	private final UUID uuid;
 
 	private ItemStack[] inventory;
 	private ItemStack[] armor;
@@ -29,7 +28,7 @@ public class Profile {
 
 	private HashMap<String, Long> lastTimes;
 	private HashMap<String, Long> bestTimes;
-	private HashMap<String, Hologram> holograms;
+	private final HashMap<String, Hologram> holograms;
 
 	public Profile(Main main, UUID uuid) {
 		this.main = main;
@@ -46,20 +45,12 @@ public class Profile {
 
 	public void save() {
 		for(String parkour : main.getParkourHandler().getParkours().keySet()) {
-			try {
-				main.getDatabaseHandler().setTimes(uuid, lastTimes.get(parkour), bestTimes.get(parkour), parkour);
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
+			main.getDatabaseHandler().setTimes(uuid, lastTimes.get(parkour), bestTimes.get(parkour), parkour);
 		}
 	}
 
 	public void save(String id) {
-		try {
-			main.getDatabaseHandler().setTimes(uuid, lastTimes.get(id), bestTimes.get(id), id);
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
+		main.getDatabaseHandler().setTimes(uuid, lastTimes.get(id), bestTimes.get(id), id);
 	}
 
 	public void setLastTimes(HashMap<String, Long> lastTimes) {

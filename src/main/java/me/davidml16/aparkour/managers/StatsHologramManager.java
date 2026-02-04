@@ -1,21 +1,19 @@
 package me.davidml16.aparkour.managers;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.data.Parkour;
 import me.filoghost.holographicdisplays.api.HolographicDisplaysAPI;
+import me.filoghost.holographicdisplays.api.hologram.Hologram;
 import me.filoghost.holographicdisplays.api.hologram.VisibilitySettings;
 import me.filoghost.holographicdisplays.api.hologram.line.TextHologramLine;
 import org.bukkit.entity.Player;
 
-import me.filoghost.holographicdisplays.api.hologram.Hologram;
-
-import me.davidml16.aparkour.Main;
+import java.util.ArrayList;
+import java.util.List;
 
 public class StatsHologramManager {
 
-	private Main main;
+	private final Main main;
 	public StatsHologramManager(Main main) {
 		this.main = main;
 	}
@@ -32,15 +30,13 @@ public class StatsHologramManager {
 		if (main.isHologramsEnabled()) {
 			Parkour parkour = main.getParkourHandler().getParkours().get(id);
 			if(parkour.getStatsHologram() != null) {
-				List<String> lines = new ArrayList<String>();
+				List<String> lines = new ArrayList<>();
 				lines.add(main.getLanguageHandler().getMessage("Holograms.Stats.Line1"));
 				lines.add(main.getLanguageHandler().getMessage("Holograms.Stats.Line2"));
 
-				for(int i = 0; i < lines.size(); i++) {
-					lines.set(i, lines.get(i).replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
-							.replaceAll("%time%", ColorManager.translate(main.getLanguageHandler().getMessage("Times.Loading")))
-							.replaceAll("%parkour%", parkour.getName()));
-				}
+                lines.replaceAll(s -> s.replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
+                        .replaceAll("%time%", ColorManager.translate(main.getLanguageHandler().getMessage("Times.Loading")))
+                        .replaceAll("%parkour%", parkour.getName()));
 
 				Hologram hologram = HolographicDisplaysAPI.get(main).createHologram(parkour.getStatsHologram().clone().add(0.5D, 2.0D, 0.5D));
 				VisibilitySettings visibilityManager = hologram.getVisibilitySettings();
@@ -86,12 +82,11 @@ public class StatsHologramManager {
 	public boolean haveParkourData(Player p, String id) {
 		Parkour parkour = main.getParkourHandler().getParkours().get(id);
 
-		if(p == null || !p.isOnline()) return false;
-		if(parkour == null) return false;
-		if(!main.getPlayerDataHandler().getData(p).getBestTimes().containsKey(parkour.getId())) return false;
-
-		return true;
-	}
+		if (p == null || !p.isOnline()) return false;
+		if (parkour == null) return false;
+		if (main.getPlayerDataHandler().getData(p) == null) return false;
+        return main.getPlayerDataHandler().getData(p).getBestTimes().containsKey(parkour.getId());
+    }
 	
 	public List<String> getLines(Parkour parkour, Player p, long bestTime) {
 		List<String> lines = new ArrayList<>();
@@ -100,17 +95,13 @@ public class StatsHologramManager {
 		lines.add(main.getLanguageHandler().getMessage("Holograms.Stats.Line2"));
 		
 		if (bestTime != 0) {
-			for(int i = 0; i < lines.size(); i++) {
-				lines.set(i, lines.get(i).replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
-						.replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"),bestTime))
-						.replaceAll("%parkour%", parkour.getName()));
-			}
+            lines.replaceAll(s -> s.replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
+                    .replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), bestTime))
+                    .replaceAll("%parkour%", parkour.getName()));
 		} else {
-			for(int i = 0; i < lines.size(); i++) {
-				lines.set(i, lines.get(i).replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
-						.replaceAll("%time%", NoBestTime)
-						.replaceAll("%parkour%", parkour.getName()));
-			}
+            lines.replaceAll(s -> s.replaceAll("%player%", main.getPlayerDataHandler().getPlayerName(p.getWorld(), p.getName()))
+                    .replaceAll("%time%", NoBestTime)
+                    .replaceAll("%parkour%", parkour.getName()));
 		}
 
 		return lines;

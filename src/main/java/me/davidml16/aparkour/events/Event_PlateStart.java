@@ -5,7 +5,6 @@ import me.davidml16.aparkour.api.events.ParkourStartEvent;
 import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.Sounds;
-import me.davidml16.aparkour.utils.TitleUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -19,12 +18,12 @@ import java.util.List;
 
 public class Event_PlateStart implements Listener {
 
-    private Main main;
+    private final Main main;
     public Event_PlateStart(Main main) {
         this.main = main;
     }
 
-    private List<Player> cooldown = new ArrayList<Player>();
+    private final List<Player> cooldown = new ArrayList<>();
 
     @EventHandler
     public void Plate(PlayerInteractEvent e) {
@@ -57,14 +56,14 @@ public class Event_PlateStart implements Listener {
 
                         if (!main.getTimerManager().hasPlayerTimer(p)) {
                             String message = main.getLanguageHandler().getMessage("Messages.Started");
-                            if(message.length() > 0)
+                            if(!message.isEmpty())
                                 p.sendMessage(message);
 
                             main.getSoundUtil().playStart(p);
 
                             if (main.isParkourItemsEnabled()) {
                                 main.getPlayerDataHandler().savePlayerInventory(p);
-                                if (parkour.getCheckpoints().size() > 0) {
+                                if (!parkour.getCheckpoints().isEmpty()) {
                                     p.getInventory().setItem(3, main.getParkourItems().getRestartItem());
                                     p.getInventory().setItem(5, main.getParkourItems().getCheckpointItem());
                                 } else {

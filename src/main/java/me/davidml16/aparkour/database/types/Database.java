@@ -25,7 +25,7 @@ public interface Database {
 
     boolean hasName(Player p) throws SQLException;
 
-    void updatePlayerName(Player p) throws SQLException;
+    void updatePlayerName(Player p);
 
     String getPlayerName(String uuid) throws SQLException;
 
@@ -35,7 +35,7 @@ public interface Database {
 
     Long getBestTime(UUID uuid, String parkour) throws SQLException;
 
-    void setTimes(UUID uuid, Long lastTime, Long bestTime, String parkour) throws SQLException;
+    void setTimes(UUID uuid, Long lastTime, Long bestTime, String parkour);
 
     CompletableFuture<Map<String, Long>> getPlayerLastTimes(UUID uuid);
 

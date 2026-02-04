@@ -11,7 +11,7 @@ public class MillisecondConverter {
     /**
      * Convert milliseconds into different divisions
      *
-     * @param millis
+     * @param millis milliseconds to convert
      */
     public MillisecondConverter(long millis) {
         this.milliseconds = millis;

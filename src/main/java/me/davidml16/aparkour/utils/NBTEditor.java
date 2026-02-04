@@ -1,18 +1,5 @@
 package me.davidml16.aparkour.utils;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.Base64;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -21,10 +8,18 @@ import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * Sets/Gets NBT tags from ItemStacks
  * Supports 1.8-1.16
- *
+ * <p>
  * Github: https://github.com/BananaPuncher714/NBTEditor
  * Spigot: https://www.spigotmc.org/threads/269621/
  *
@@ -46,7 +41,7 @@ public final class NBTEditor {
         VERSION = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
         LOCAL_VERSION = MinecraftVersion.get( VERSION );
 
-        classCache = new HashMap< String, Class<?> >();
+        classCache = new HashMap<>();
         try {
             classCache.put( "NBTBase", Class.forName( "net.minecraft.server." + VERSION + "." + "NBTBase" ) );
             classCache.put( "NBTTagCompound", Class.forName( "net.minecraft.server." + VERSION + "." + "NBTTagCompound" ) );
@@ -77,7 +72,7 @@ public final class NBTEditor {
             e.printStackTrace();
         }
 
-        NBTClasses = new HashMap< Class< ? >, Class< ? > >();
+        NBTClasses = new HashMap<>();
         try {
             NBTClasses.put( Byte.class, Class.forName( "net.minecraft.server." + VERSION + "." + "NBTTagByte" ) );
             NBTClasses.put( Boolean.class, Class.forName( "net.minecraft.server." + VERSION + "." + "NBTTagByte" ) );
@@ -93,7 +88,7 @@ public final class NBTEditor {
             e.printStackTrace();
         }
 
-        methodCache = new HashMap< String, Method >();
+        methodCache = new HashMap<>();
         try {
             methodCache.put( "get", getNMSClass( "NBTTagCompound" ).getMethod( "get", String.class ) );
             methodCache.put( "set", getNMSClass( "NBTTagCompound" ).getMethod( "set", String.class, getNMSClass( "NBTBase" ) ) );
@@ -185,7 +180,7 @@ public final class NBTEditor {
             // The method doesn't exist, so it's before 1.15.2
         }
 
-        constructorCache = new HashMap< Class< ? >, Constructor< ? > >();
+        constructorCache = new HashMap<>();
         try {
             constructorCache.put( getNBTTag( Byte.class ), getNBTTag( Byte.class ).getDeclaredConstructor( byte.class ) );
             constructorCache.put( getNBTTag( Boolean.class ), getNBTTag( Boolean.class ).getDeclaredConstructor( byte.class ) );
@@ -215,7 +210,7 @@ public final class NBTEditor {
             e.printStackTrace();
         }
 
-        NBTTagFieldCache = new HashMap< Class< ? >, Field >();
+        NBTTagFieldCache = new HashMap<>();
         try {
             for ( Class< ? > clazz : NBTClasses.values() ) {
                 Field data = clazz.getDeclaredField( "data" );
@@ -258,11 +253,11 @@ public final class NBTEditor {
     }
 
     private static Method getMethod( String name ) {
-        return methodCache.containsKey( name ) ? methodCache.get( name ) : null;
+        return methodCache.getOrDefault(name, null);
     }
 
     private static Constructor< ? > getConstructor( Class< ? > clazz ) {
-        return constructorCache.containsKey( clazz ) ? constructorCache.get( clazz ) : null;
+        return constructorCache.getOrDefault(clazz, null);
     }
 
     private static Class<?> getNMSClass(String name) {
@@ -1168,7 +1163,7 @@ public final class NBTEditor {
                 notCompound = value;
             } else {
                 if ( value instanceof Boolean ) {
-                    value = ( byte ) ( ( Boolean ) value == true ? 1 : 0 );
+                    value = ( byte ) ( (Boolean) value ? 1 : 0 );
                 }
                 notCompound = getConstructor( getNBTTag( value.getClass() ) ).newInstance( value );
             }
@@ -1275,7 +1270,7 @@ public final class NBTEditor {
 
     @SuppressWarnings( "unchecked" )
     private static Object getTags( Object tag ) {
-        Map< Object, Object > tags = new HashMap< Object, Object >();
+        Map< Object, Object > tags = new HashMap<>();
         try {
             if ( getNMSClass( "NBTTagCompound" ).isInstance( tag ) ) {
                 Map< String, Object > tagCompound = ( Map< String, Object > ) NBTCompoundMap.get( tag );
@@ -1309,9 +1304,9 @@ public final class NBTEditor {
      * A class for holding NBTTagCompounds
      */
     public static final class NBTCompound {
-        protected final Object tag;
+        private final Object tag;
 
-        protected NBTCompound( Object tag ) {
+        private NBTCompound(Object tag) {
             this.tag = tag;
         }
 
@@ -1362,11 +1357,8 @@ public final class NBTEditor {
                 return false;
             NBTCompound other = (NBTCompound) obj;
             if (tag == null) {
-                if (other.tag != null)
-                    return false;
-            } else if (!tag.equals(other.tag))
-                return false;
-            return true;
+                return other.tag == null;
+            } else return tag.equals(other.tag);
         }
     }
 
@@ -1389,8 +1381,8 @@ public final class NBTEditor {
         v1_18( "1_18", 10 ),
         v1_19( "1_19", 11 );
 
-        private int order;
-        private String key;
+        private final int order;
+        private final String key;
 
         MinecraftVersion( String key, int v ) {
             this.key = key;

@@ -15,7 +15,7 @@ public class SQLite implements Database {
 
     private Connection connection;
 
-    private Main main;
+    private final Main main;
 
     public SQLite(Main main) {
         this.main = main;
@@ -52,36 +52,16 @@ public class SQLite implements Database {
     }
 
     public void loadTables() {
-        PreparedStatement statement = null;
-        try {
-            statement = connection.prepareStatement("CREATE TABLE IF NOT EXISTS ap_times (`UUID` varchar(40) NOT NULL, `parkourID` varchar(25) NOT NULL, `lastTime` bigint NOT NULL, `bestTime` bigint NOT NULL, PRIMARY KEY (`UUID`, `parkourID`));");
+        try (PreparedStatement statement = connection.prepareStatement("CREATE TABLE IF NOT EXISTS ap_times (`UUID` varchar(40) NOT NULL, `parkourID` varchar(25) NOT NULL, `lastTime` bigint NOT NULL, `bestTime` bigint NOT NULL, PRIMARY KEY (`UUID`, `parkourID`));")) {
             statement.execute();
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(statement != null) {
-                try {
-                    statement.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
 
-        PreparedStatement statement2 = null;
-        try {
-            statement2 = connection.prepareStatement("CREATE TABLE IF NOT EXISTS ap_playernames (`UUID` varchar(40) NOT NULL, `NAME` varchar(40), PRIMARY KEY (`UUID`));");
+        try (PreparedStatement statement2 = connection.prepareStatement("CREATE TABLE IF NOT EXISTS ap_playernames (`UUID` varchar(40) NOT NULL, `NAME` varchar(40), PRIMARY KEY (`UUID`));")) {
             statement2.execute();
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(statement2 != null) {
-                try {
-                    statement2.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
@@ -106,56 +86,38 @@ public class SQLite implements Database {
     }
 
     public boolean hasData(UUID uuid, String parkour) throws SQLException {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
 
-        try {
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
-            rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return true;
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
-            if(rs != null) rs.close();
         }
 
         return false;
     }
 
     public void createData(UUID uuid, String parkour) throws SQLException {
-        PreparedStatement ps = null;
-        try {
-            ps = connection.prepareStatement("REPLACE INTO ap_times (UUID,parkourID,lastTime,bestTime) VALUES(?,?,0,0)");
+        try (PreparedStatement ps = connection.prepareStatement("REPLACE INTO ap_times (UUID,parkourID,lastTime,bestTime) VALUES(?,?,0,0)")) {
             ps.setString(1, uuid.toString());
             ps.setString(2, parkour);
             ps.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
         }
     }
 
     public boolean hasName(Player p) throws SQLException {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
 
-        try {
-            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + p.getUniqueId().toString() + "';");
-            rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + p.getUniqueId().toString() + "';"); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return true;
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
-            if(rs != null) rs.close();
         }
 
         return false;
@@ -198,62 +160,41 @@ public class SQLite implements Database {
     }
 
     public String getPlayerUUID(String name) throws SQLException {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = '" + name + "';");
-            rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = '" + name + "';"); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getString("UUID");
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
-            if(rs != null) rs.close();
         }
 
         return "";
     }
 
-    public Long getLastTime(UUID uuid, String parkour) throws SQLException {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+    public Long getLastTime(UUID uuid, String parkour) {
 
-        try {
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
 
-            rs = ps.executeQuery();
             while (rs.next()) {
                 return rs.getLong("lastTime");
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
-            if(rs != null) rs.close();
         }
 
         return 0L;
     }
 
     public Long getBestTime(UUID uuid, String parkour) throws SQLException {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
 
-        try {
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
 
-            rs = ps.executeQuery();
             while (rs.next()) {
                 return rs.getLong("bestTime");
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        } finally {
-            if(ps != null) ps.close();
-            if(rs != null) rs.close();
         }
 
         return 0L;
@@ -285,7 +226,7 @@ public class SQLite implements Database {
 
     public CompletableFuture<Map<String, Long>> getPlayerLastTimes(UUID uuid) {
         CompletableFuture<Map<String, Long>> result = new CompletableFuture<>();
-        HashMap<String, Long> times = new HashMap<String, Long>();
+        HashMap<String, Long> times = new HashMap<>();
         Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
             for (File file : Objects.requireNonNull(new File(main.getDataFolder(), "parkours").listFiles())) {
                 String parkour = file.getName().replace(".yml", "");
@@ -307,7 +248,7 @@ public class SQLite implements Database {
 
     public CompletableFuture<Map<String, Long>> getPlayerBestTimes(UUID uuid) {
         CompletableFuture<Map<String, Long>> result = new CompletableFuture<>();
-        HashMap<String, Long> times = new HashMap<String, Long>();
+        HashMap<String, Long> times = new HashMap<>();
         Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
             for (File file : Objects.requireNonNull(new File(main.getDataFolder(), "parkours").listFiles())) {
                 String parkour = file.getName().replace(".yml", "");

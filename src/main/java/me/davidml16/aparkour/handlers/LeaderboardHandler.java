@@ -10,14 +10,11 @@ import java.util.UUID;
 
 public class LeaderboardHandler {
 
-    private Map<String, List<LeaderboardEntry>> leaderboards;
+    private final Map<String, List<LeaderboardEntry>> leaderboards;
 
     private Map<UUID, String> playerNames;
 
-    private Main main;
-
     public LeaderboardHandler(Main main) {
-        this.main = main;
         this.leaderboards = new HashMap<>();
         this.playerNames = new HashMap<>();
     }

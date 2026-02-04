@@ -1,28 +1,20 @@
 package me.davidml16.aparkour.events;
 
 import me.davidml16.aparkour.Main;
-import me.davidml16.aparkour.api.events.ParkourCheckpointEvent;
 import me.davidml16.aparkour.api.events.ParkourReturnEvent;
-import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.data.ParkourSession;
-import me.davidml16.aparkour.data.Profile;
-import me.davidml16.aparkour.utils.ParkourItems;
-import me.davidml16.aparkour.utils.SoundUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 public class Event_Click implements Listener {
 
-    private Main main;
+    private final Main main;
     public Event_Click(Main main) {
         this.main = main;
     }
@@ -46,7 +38,7 @@ public class Event_Click implements Listener {
                             p.teleport(session.getParkour().getSpawn());
 
                             String message = main.getLanguageHandler().getMessage("Messages.Return");
-                            if (message.length() > 0)
+                            if (!message.isEmpty())
                                 p.sendMessage(message);
 
                             main.getParkourHandler().resetPlayer(p);
@@ -65,7 +57,7 @@ public class Event_Click implements Listener {
 
                             if (session.getLastCheckpoint() < 0) {
                                 String message = main.getLanguageHandler().getMessage("Messages.Return");
-                                if (message.length() > 0)
+                                if (!message.isEmpty())
                                     p.sendMessage(message);
 
                                 if (main.isKickParkourOnFail()) {
@@ -85,7 +77,7 @@ public class Event_Click implements Listener {
                                 p.teleport(loc);
 
                                 String message = main.getLanguageHandler().getMessage("Messages.ReturnCheckpoint");
-                                if (message.length() > 0)
+                                if (!message.isEmpty())
                                     p.sendMessage(message.replaceAll("%checkpoint%", Integer.toString(session.getLastCheckpoint() + 1)));
                             }
 

@@ -6,11 +6,9 @@ import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.data.ParkourSession;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import org.github.paperspigot.Title;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -22,7 +20,7 @@ import java.util.Objects;
 
 public class TitleUtil implements Listener {
 
-    private Main main;
+    private final Main main;
     public TitleUtil(Main main) {
         this.main = main;
     }

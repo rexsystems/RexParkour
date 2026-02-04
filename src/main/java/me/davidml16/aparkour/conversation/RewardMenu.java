@@ -6,18 +6,12 @@ import me.davidml16.aparkour.data.Reward;
 import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.Sounds;
 import org.bukkit.ChatColor;
-import org.bukkit.conversations.Conversation;
-import org.bukkit.conversations.ConversationAbandonedEvent;
-import org.bukkit.conversations.ConversationAbandonedListener;
-import org.bukkit.conversations.ConversationContext;
-import org.bukkit.conversations.ConversationFactory;
-import org.bukkit.conversations.FixedSetPrompt;
-import org.bukkit.conversations.Prompt;
+import org.bukkit.conversations.*;
 import org.bukkit.entity.Player;
 
 public class RewardMenu implements ConversationAbandonedListener, CommonPrompts {
 
-    private Main main;
+    private final Main main;
     public RewardMenu(Main main) {
         this.main = main;
     }
@@ -60,7 +54,7 @@ public class RewardMenu implements ConversationAbandonedListener, CommonPrompts 
                             Reward reward = new Reward((String) param1ConversationContext.getSessionData("rewardID"),
                                     (String) param1ConversationContext.getSessionData("rewardPermission"),
                                     (String) param1ConversationContext.getSessionData("rewardCommand"),
-                                    Boolean.valueOf((String) param1ConversationContext.getSessionData("rewardFirstTime")),
+                                    Boolean.parseBoolean((String) param1ConversationContext.getSessionData("rewardFirstTime")),
                                     Integer.parseInt(chance.replaceAll("%", ""))
                             );
                             parkour.getRewards().add(reward);

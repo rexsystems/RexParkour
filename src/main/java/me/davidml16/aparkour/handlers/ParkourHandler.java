@@ -1,12 +1,11 @@
 package me.davidml16.aparkour.handlers;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-
-import me.davidml16.aparkour.data.*;
+import me.davidml16.aparkour.Main;
+import me.davidml16.aparkour.data.Parkour;
+import me.davidml16.aparkour.data.Plate;
+import me.davidml16.aparkour.data.Reward;
+import me.davidml16.aparkour.data.WalkableBlock;
+import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.ItemBuilder;
 import me.filoghost.holographicdisplays.api.HolographicDisplaysAPI;
 import me.filoghost.holographicdisplays.api.hologram.Hologram;
@@ -16,26 +15,29 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-
-import me.davidml16.aparkour.Main;
-import me.davidml16.aparkour.managers.ColorManager;
 import org.bukkit.permissions.Permission;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public class ParkourHandler {
 
-	private HashMap<String, Parkour> parkours;
-	private HashMap<String, File> parkourFiles;
-	private HashMap<String, YamlConfiguration> parkourConfigs;
+	private final HashMap<String, Parkour> parkours;
+	private final HashMap<String, File> parkourFiles;
+	private final HashMap<String, YamlConfiguration> parkourConfigs;
 
 	private GameMode parkourGamemode;
 
-	private Main main;
+	private final Main main;
 
 	public ParkourHandler(Main main) {
 		this.main = main;
-		this.parkours = new HashMap<String, Parkour>();
-		this.parkourFiles = new HashMap<String, File>();
-		this.parkourConfigs = new HashMap<String, YamlConfiguration>();
+		this.parkours = new HashMap<>();
+		this.parkourFiles = new HashMap<>();
+		this.parkourConfigs = new HashMap<>();
 		this.parkourGamemode = GameMode.valueOf(this.main.getConfig().getString("ParkourGamemode"));
 	}
 
@@ -253,7 +255,7 @@ public class ParkourHandler {
 
 					main.getPlateManager().loadPlates(parkour);
 
-					Main.log.sendMessage(ColorManager.translate("    &a'" + name + "' &7- " + (parkour.getCheckpoints().size() > 0 ? "&a" : "&c") + parkour.getCheckpoints().size() + " checkpoints"));
+					Main.log.sendMessage(ColorManager.translate("    &a'" + name + "' &7- " + (!parkour.getCheckpoints().isEmpty() ? "&a" : "&c") + parkour.getCheckpoints().size() + " checkpoints"));
 				} else {
 					Main.log.sendMessage(ColorManager.translate("    &c'" + name + "' not loaded because parkour data is not correct!"));
 				}
@@ -262,7 +264,7 @@ public class ParkourHandler {
 			}
 		}
 		
-		if(parkours.size() == 0)
+		if(parkours.isEmpty())
 			Main.log.sendMessage(ColorManager.translate("    &cNo parkour has been loaded!"));
 		
 		Main.log.sendMessage(ColorManager.translate(""));
@@ -425,7 +427,7 @@ public class ParkourHandler {
 	}
 
 	public List<WalkableBlock> getWalkableBlocks(String id) {
-		List<WalkableBlock> walkable = new ArrayList<WalkableBlock>();
+		List<WalkableBlock> walkable = new ArrayList<>();
 		if(parkourConfigs.get(id).contains("parkour.walkableBlocks")) {
 			for (String block : parkourConfigs.get(id).getStringList("parkour.walkableBlocks")) {
 				String[] parts = block.split(":");
@@ -442,7 +444,7 @@ public class ParkourHandler {
 	}
 
 	public List<String> getWalkableBlocksString(List<WalkableBlock> walkable) {
-		List<String> list = new ArrayList<String>();
+		List<String> list = new ArrayList<>();
 		for(WalkableBlock block : walkable) {
 			list.add(Material.getMaterial(block.getId()).getId() + ":" + block.getData());
 		}
@@ -450,7 +452,7 @@ public class ParkourHandler {
 	}
 
 	public void saveWalkableBlocksString(String id, List<WalkableBlock> walkable) {
-		List<String> list = new ArrayList<String>();
+		List<String> list = new ArrayList<>();
 		for(WalkableBlock block : walkable) {
 			list.add(Material.getMaterial(block.getId()).getId() + ":" + block.getData());
 		}
@@ -460,7 +462,7 @@ public class ParkourHandler {
 	}
 
 	public List<Reward> getRewards(String id) {
-		List<Reward> rewards = new ArrayList<Reward>();
+		List<Reward> rewards = new ArrayList<>();
 		FileConfiguration config = parkourConfigs.get(id);
 		if (config.contains("parkour.rewards")) {
 			if (config.getConfigurationSection("parkour.rewards") != null) {
@@ -487,7 +489,7 @@ public class ParkourHandler {
 	}
 
 	public List<Plate> getCheckpoints(String pid) {
-		List<Plate> checkpoints = new ArrayList<Plate>();
+		List<Plate> checkpoints = new ArrayList<>();
 		if (parkourConfigs.get(pid).contains("parkour.checkpoints")) {
 			if (parkourConfigs.get(pid).getConfigurationSection("parkour.checkpoints") != null) {
 				for (String id : parkourConfigs.get(pid).getConfigurationSection("parkour.checkpoints").getKeys(false)) {

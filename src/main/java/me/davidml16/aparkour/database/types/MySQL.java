@@ -8,6 +8,7 @@ import me.davidml16.aparkour.data.LeaderboardEntry;
 import me.davidml16.aparkour.managers.ColorManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.sql.Connection;
@@ -21,10 +22,13 @@ public class MySQL implements Database {
 
     private HikariDataSource hikari;
 
-    private String host, user, password, database;
-    private int port;
+    private final String host;
+    private final String user;
+    private final String password;
+    private final String database;
+    private final int port;
 
-    private Main main;
+    private final Main main;
 
     public MySQL(Main main) {
         this.main = main;
@@ -47,16 +51,7 @@ public class MySQL implements Database {
         if (hikari != null)  return;
 
         try {
-            HikariConfig config = new HikariConfig();
-            config.setPoolName("    AParkour Pool");
-            config.setJdbcUrl("jdbc:mysql://" + this.host + ":" + this.port + "/" + this.database);
-            config.setUsername(this.user);
-            config.setPassword(this.password);
-            config.setMaximumPoolSize(75);
-            config.setMinimumIdle(4);
-            config.addDataSourceProperty("cachePrepStmts", "true");
-            config.addDataSourceProperty("prepStmtCacheSize", "250");
-            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+            HikariConfig config = getConfig();
             hikari = new HikariDataSource(config);
 
             Main.log.sendMessage(ColorManager.translate("    &aMySQL has been enabled!"));
@@ -64,6 +59,20 @@ public class MySQL implements Database {
             Main.log.sendMessage(ColorManager.translate("    &cMySQL has an error on the conection! Now trying with SQLite..."));
             main.getStorage().changeToSQLite();
         }
+    }
+
+    private @NonNull HikariConfig getConfig() {
+        HikariConfig config = new HikariConfig();
+        config.setPoolName("    AParkour Pool");
+        config.setJdbcUrl("jdbc:mysql://" + this.host + ":" + this.port + "/" + this.database);
+        config.setUsername(this.user);
+        config.setPassword(this.password);
+        config.setMaximumPoolSize(75);
+        config.setMinimumIdle(4);
+        config.addDataSourceProperty("cachePrepStmts", "true");
+        config.addDataSourceProperty("prepStmtCacheSize", "250");
+        config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        return config;
     }
 
     public void loadTables() {
@@ -369,7 +378,7 @@ public class MySQL implements Database {
 
     public CompletableFuture<Map<String, Long>> getPlayerLastTimes(UUID uuid) {
         CompletableFuture<Map<String, Long>> result = new CompletableFuture<>();
-        HashMap<String, Long> times = new HashMap<String, Long>();
+        HashMap<String, Long> times = new HashMap<>();
         Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
             for (File file : Objects.requireNonNull(new File(main.getDataFolder(), "parkours").listFiles())) {
                 String parkour = file.getName().replace(".yml", "");
@@ -391,7 +400,7 @@ public class MySQL implements Database {
 
     public CompletableFuture<Map<String, Long>> getPlayerBestTimes(UUID uuid) {
         CompletableFuture<Map<String, Long>> result = new CompletableFuture<>();
-        HashMap<String, Long> times = new HashMap<String, Long>();
+        HashMap<String, Long> times = new HashMap<>();
         Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
             for (File file : Objects.requireNonNull(new File(main.getDataFolder(), "parkours").listFiles())) {
                 String parkour = file.getName().replace(".yml", "");

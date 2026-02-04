@@ -20,7 +20,7 @@ public class TopHologramManager {
     private int timeLeft;
     private int reloadInterval;
 
-    private Main main;
+    private final Main main;
 
     public TopHologramManager(Main main, int reloadInterval) {
         this.main = main;
@@ -88,7 +88,7 @@ public class TopHologramManager {
                                 parkour.getTopHologram().clone().add(0.5D, 1D, 0.5D));
                         footer.getLines().appendText(main.getLanguageHandler()
                                 .getMessage("Holograms.Top.Footer.Line")
-                                .replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.HologramUpdate"), timeLeft * 1000)));
+                                .replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.HologramUpdate"), timeLeft * 1000L)));
 
                         if(leaderboard != null) {
                             int i = 0;
@@ -169,7 +169,7 @@ public class TopHologramManager {
                         ((TextHologramLine) holoFooter.get(parkour).getLines().get(0))
                                 .setText(main.getLanguageHandler()
                                         .getMessage("Holograms.Top.Footer.Line")
-                                        .replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.HologramUpdate"), timeLeft * 1000)));
+                                        .replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.HologramUpdate"), timeLeft * 1000L)));
                     }
                 }
             });

@@ -1,12 +1,8 @@
 package me.davidml16.aparkour;
 
-import java.io.File;
-import java.io.IOException;
-import java.sql.SQLException;
-import java.util.Collections;
-
-import me.davidml16.aparkour.placeholders.PlaceholderHook;
 import me.davidml16.aparkour.api.ParkourAPI;
+import me.davidml16.aparkour.commands.Command_AParkour;
+import me.davidml16.aparkour.commands.TabCompleter_AParkour;
 import me.davidml16.aparkour.data.CommandBlocker;
 import me.davidml16.aparkour.database.DatabaseHandler;
 import me.davidml16.aparkour.database.types.Database;
@@ -15,6 +11,8 @@ import me.davidml16.aparkour.events.*;
 import me.davidml16.aparkour.gui.*;
 import me.davidml16.aparkour.handlers.*;
 import me.davidml16.aparkour.managers.*;
+import me.davidml16.aparkour.placeholders.PlaceholderHook;
+import me.davidml16.aparkour.tasks.HologramTask;
 import me.davidml16.aparkour.tasks.ReturnTask;
 import me.davidml16.aparkour.utils.*;
 import me.filoghost.holographicdisplays.api.HolographicDisplaysAPI;
@@ -27,9 +25,10 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import me.davidml16.aparkour.commands.TabCompleter_AParkour;
-import me.davidml16.aparkour.commands.Command_AParkour;
-import me.davidml16.aparkour.tasks.HologramTask;
+import java.io.File;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Collections;
 
 public class Main extends JavaPlugin {
 
@@ -47,7 +46,6 @@ public class Main extends JavaPlugin {
     private PlayParkour_GUI playParkourGUI;
 
     private HologramTask hologramTask;
-    private ReturnTask returnTask;
 
     private TimerManager timerManager;
     private StatsHologramManager statsHologramManager;
@@ -72,8 +70,6 @@ public class Main extends JavaPlugin {
 
     private CommandBlocker commandBlocker;
 
-    private MetricsLite metrics;
-
     private ParkourAPI parkourAPI;
 
     private boolean hologramsEnabled;
@@ -85,7 +81,7 @@ public class Main extends JavaPlugin {
 
     public void onEnable() {
         instance = this;
-        metrics = new MetricsLite(this, 6728);
+        MetricsLite metrics = new MetricsLite(this, 6728);
         log = Bukkit.getConsoleSender();
 
         saveDefaultConfig();
@@ -178,7 +174,7 @@ public class Main extends JavaPlugin {
         hologramTask = new HologramTask(this);
         hologramTask.start();
 
-        returnTask = new ReturnTask(this);
+        ReturnTask returnTask = new ReturnTask(this);
         returnTask.start();
 
         soundUtil = new SoundUtil(this);
@@ -197,11 +193,7 @@ public class Main extends JavaPlugin {
 
         for (Player p : Bukkit.getOnlinePlayers()) {
             playerDataHandler.loadPlayerData(p);
-            try {
-                databaseHandler.getDatabase().updatePlayerName(p);
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
+            databaseHandler.getDatabase().updatePlayerName(p);
             statsHologramManager.loadStatsHolograms(p);
         }
 

@@ -3,9 +3,7 @@ package me.davidml16.aparkour.tasks;
 import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.api.events.ParkourCheckpointEvent;
 import me.davidml16.aparkour.api.events.ParkourReturnEvent;
-import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.data.ParkourSession;
-import me.davidml16.aparkour.data.Profile;
 import me.davidml16.aparkour.utils.WalkableBlocksUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -18,7 +16,7 @@ public class ReturnTask {
 
     private int id;
 
-    private Main main;
+    private final Main main;
     public ReturnTask(Main main) {
         this.main = main;
     }
@@ -31,7 +29,7 @@ public class ReturnTask {
                 if (main.getTimerManager().hasPlayerTimer(p)) {
                     ParkourSession session = main.getSessionHandler().getSession(p);
 
-                    if (session.getParkour().getWalkableBlocks().size() == 0) continue;
+                    if (session.getParkour().getWalkableBlocks().isEmpty()) continue;
 
                     Block block = p.getLocation().getY() % 1 == 0 ? p.getLocation().getBlock().getRelative(BlockFace.DOWN) : p.getLocation().getBlock();
 
@@ -43,7 +41,7 @@ public class ReturnTask {
 
                                 if(session.getLastCheckpoint() < 0) {
                                     String message = main.getLanguageHandler().getMessage("Messages.Return");
-                                    if(message.length() > 0)
+                                    if(!message.isEmpty())
                                         p.sendMessage(message);
 
                                     if(main.isKickParkourOnFail()) {
@@ -62,7 +60,7 @@ public class ReturnTask {
                                     p.teleport(session.getLastCheckpointLocation());
 
                                     String message = main.getLanguageHandler().getMessage("Messages.ReturnCheckpoint");
-                                    if(message.length() > 0)
+                                    if(!message.isEmpty())
                                         p.sendMessage(message.replaceAll("%checkpoint%", Integer.toString(session.getLastCheckpoint() + 1)));
 
                                     Bukkit.getPluginManager().callEvent(new ParkourCheckpointEvent(p, session.getParkour()));
@@ -81,7 +79,7 @@ public class ReturnTask {
                                     p.teleport(session.getParkour().getSpawn());
 
                                     String message = main.getLanguageHandler().getMessage("Messages.Fly");
-                                    if(message.length() > 0)
+                                    if(!message.isEmpty())
                                         p.sendMessage(message);
 
                                     main.getParkourHandler().resetPlayer(p);

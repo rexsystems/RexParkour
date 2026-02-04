@@ -1,21 +1,18 @@
 package me.davidml16.aparkour.handlers;
 
-import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.data.Plate;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class CheckpointsHandler {
 
     public void loadCheckpoints(Parkour parkour, FileConfiguration config) {
-        List<Plate> checkpoints = new ArrayList<Plate>();
-        List<Location> checkpointLocations = new ArrayList<Location>();
+        List<Plate> checkpoints = new ArrayList<>();
+        List<Location> checkpointLocations = new ArrayList<>();
         if (config.contains("parkour.checkpoints")) {
             if (config.getConfigurationSection("parkour.checkpoints") != null) {
                 for (String id : config.getConfigurationSection("parkour.checkpoints").getKeys(false)) {

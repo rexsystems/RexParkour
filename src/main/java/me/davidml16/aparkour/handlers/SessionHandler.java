@@ -13,11 +13,11 @@ public class SessionHandler {
 
     private Map<UUID, ParkourSession> sessions;
 
-    private Main main;
+    private final Main main;
 
     public SessionHandler(Main main) {
         this.main = main;
-        this.sessions = new HashMap<UUID, ParkourSession>();
+        this.sessions = new HashMap<>();
     }
 
     public Map<UUID, ParkourSession> getSessions() {

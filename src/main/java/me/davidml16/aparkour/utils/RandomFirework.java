@@ -1,17 +1,17 @@
 package me.davidml16.aparkour.utils;
 
-import java.util.ArrayList;
-import java.util.Random;
-
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.entity.Firework;
 import org.bukkit.inventory.meta.FireworkMeta;
 
+import java.util.ArrayList;
+import java.util.Random;
+
 public class RandomFirework {
-	private static ArrayList<Color> colors = new ArrayList();
-	private static ArrayList<FireworkEffect.Type> types = new ArrayList();
+	private static final ArrayList<Color> colors = new ArrayList<>();
+	private static final ArrayList<FireworkEffect.Type> types = new ArrayList<>();
 	private static Random random = null;
 
 	private static void loadColors() {

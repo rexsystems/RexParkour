@@ -2,22 +2,20 @@ package me.davidml16.aparkour.data;
 
 import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.utils.ActionBar;
-import me.davidml16.aparkour.utils.MillisecondConverter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.text.SimpleDateFormat;
 import java.util.concurrent.TimeUnit;
 
 public class ParkourSession {
 
-    private Main main;
+    private final Main main;
 
-    private Player player;
-    private Parkour parkour;
+    private final Player player;
+    private final Parkour parkour;
 
     private Integer lastCheckpoint;
     private Location lastCheckpointLocation;
@@ -110,7 +108,7 @@ public class ParkourSession {
 
     public void sendTimer(long best) {
         String message = main.getLanguageHandler().getMessage("Timer.ActionBar");
-        if(message.length() > 0) {
+        if(!message.isEmpty()) {
             ActionBar.sendActionBar(player, message
                     .replaceAll("%currentTime%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), getLiveTime()))
                     .replaceAll("%bestTime%", best > 0 ? main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), best) : main.getLanguageHandler().getMessage("Times.NoBestTime")));

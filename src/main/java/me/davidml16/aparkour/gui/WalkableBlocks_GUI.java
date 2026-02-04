@@ -23,16 +23,16 @@ import java.util.*;
 
 public class WalkableBlocks_GUI implements Listener {
 
-    private HashMap<UUID, Pair> opened;
-    private HashMap<String, Inventory> guis;
-    private List<Integer> borders;
+    private final HashMap<UUID, Pair> opened;
+    private final HashMap<String, Inventory> guis;
+    private final List<Integer> borders;
 
-    private Main main;
+    private final Main main;
 
     public WalkableBlocks_GUI(Main main) {
         this.main = main;
-        this.opened = new HashMap<UUID, Pair>();
-        this.guis = new HashMap<String, Inventory>();
+        this.opened = new HashMap<>();
+        this.guis = new HashMap<>();
         this.borders = Arrays.asList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44);
         this.main.getServer().getPluginManager().registerEvents(this, this.main);
     }
@@ -115,7 +115,7 @@ public class WalkableBlocks_GUI implements Listener {
 
         if (walkable.size() > 21) walkable = walkable.subList(page * 21, ((page * 21) + 21) > walkable.size() ? walkable.size() : (page * 21) + 21);
 
-        if(walkable.size() > 0) {
+        if(!walkable.isEmpty()) {
             for (WalkableBlock block : walkable) {
                 String name = Material.getMaterial(block.getId()).name().replaceAll("_", " ");
                 byte data = block.getData();
@@ -198,7 +198,7 @@ public class WalkableBlocks_GUI implements Listener {
             } else if ((slot >= 10 && slot <= 16) || (slot >= 19 && slot <= 25) || (slot >= 28 && slot <= 34)) {
                 if (e.getCurrentItem().getType() == Material.AIR) return;
 
-                if (parkour.getWalkableBlocks().size() == 0) return;
+                if (parkour.getWalkableBlocks().isEmpty()) return;
 
                 int itemId = e.getCurrentItem().getTypeId();
                 byte data = e.getCurrentItem().getData().getData();

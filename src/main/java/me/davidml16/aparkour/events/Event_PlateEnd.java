@@ -5,7 +5,8 @@ import me.davidml16.aparkour.api.events.ParkourEndEvent;
 import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.data.ParkourSession;
 import me.davidml16.aparkour.data.Profile;
-import me.davidml16.aparkour.utils.*;
+import me.davidml16.aparkour.utils.RandomFirework;
+import me.davidml16.aparkour.utils.Sounds;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -17,16 +18,15 @@ import org.bukkit.event.player.PlayerInteractEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public class Event_PlateEnd implements Listener {
 
-	private Main main;
+	private final Main main;
 	public Event_PlateEnd(Main main) {
 		this.main = main;
 	}
 
-	private List<Player> cooldown = new ArrayList<Player>();
+	private final List<Player> cooldown = new ArrayList<>();
 
 	@EventHandler
 	public void Plate(PlayerInteractEvent e) {
@@ -55,7 +55,7 @@ public class Event_PlateEnd implements Listener {
 									if (!cooldown.contains(p)) {
 										cooldown.add(p);
 										String message = main.getLanguageHandler().getMessage("Messages.NeedCheckpoint");
-										if (message.length() > 0)
+										if (!message.isEmpty())
 											p.sendMessage(message);
 										Sounds.playSound(p, p.getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
 										Bukkit.getScheduler().runTaskLaterAsynchronously(main, () -> cooldown.remove(p), 40);
@@ -73,13 +73,13 @@ public class Event_PlateEnd implements Listener {
 							main.getTitleUtil().sendEndTitle(p, parkour);
 
 							String end = main.getLanguageHandler().getMessage("EndMessage.Normal");
-							if(end.length() > 0)
+							if(!end.isEmpty())
 								p.sendMessage(ChatColor.translateAlternateColorCodes('&', end)
 										.replaceAll("%endTime%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"),total)));
 
 							if (profile.getBestTimes().get(parkour.getId()) == 0 && profile.getLastTimes().get(parkour.getId()) == 0) {
 								String message = main.getLanguageHandler().getMessage("EndMessage.FirstTime");
-								if(message.length() > 0)
+								if(!message.isEmpty())
 									p.sendMessage(message);
 								main.getRewardHandler().giveParkourRewards(p, parkour.getId(), true);
 							}
@@ -109,7 +109,7 @@ public class Event_PlateEnd implements Listener {
 
 								profile.setBestTime(total, parkour.getId());
 
-								if(record.length() > 0)
+								if(!record.isEmpty())
 									eplayer.sendMessage(ChatColor.translateAlternateColorCodes('&', record)
 											.replaceAll("%recordTime%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"),bestTotal)));
 							}

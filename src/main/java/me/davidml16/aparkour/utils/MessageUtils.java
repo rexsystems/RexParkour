@@ -1,8 +1,6 @@
 package me.davidml16.aparkour.utils;
 
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 
 public class MessageUtils {
 
@@ -105,8 +103,8 @@ public class MessageUtils {
         SPACE(' ', 3),
         DEFAULT('a', 4);
 
-        private char character;
-        private int length;
+        private final char character;
+        private final int length;
 
         DefaultFontInfo(char character, int length) {
             this.character = character;
@@ -166,7 +164,7 @@ public class MessageUtils {
                 sb.append(" ");
                 compensated += spaceLength;
             }
-            returnMessage.append(sb.toString()).append(line).append("\n");
+            returnMessage.append(sb).append(line).append("\n");
         }
 
         return returnMessage.toString();

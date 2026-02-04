@@ -111,7 +111,7 @@ public class ConfigUpdater {
 
             writer.write(prefixSpaces + actualKey + ": " + yaml.dump(obj));
         } else if (obj instanceof List) {
-            writeList((List) obj, actualKey, prefixSpaces, yaml, writer);
+            writeList((List<?>) obj, actualKey, prefixSpaces, yaml, writer);
         } else {
             writer.write(prefixSpaces + actualKey + ": " + yaml.dump(obj));
         }
@@ -129,11 +129,11 @@ public class ConfigUpdater {
     }
 
     //Writes a list of any object
-    private static void writeList(List list, String actualKey, String prefixSpaces, Yaml yaml, BufferedWriter writer) throws IOException {
+    private static void writeList(List<?> list, String actualKey, String prefixSpaces, Yaml yaml, BufferedWriter writer) throws IOException {
         writer.write(getListAsString(list, actualKey, prefixSpaces, yaml));
     }
 
-    private static String getListAsString(List list, String actualKey, String prefixSpaces, Yaml yaml) {
+    private static String getListAsString(List<?> list, String actualKey, String prefixSpaces, Yaml yaml) {
         StringBuilder builder = new StringBuilder(prefixSpaces).append(actualKey).append(":");
 
         if (list.isEmpty()) {
@@ -174,7 +174,7 @@ public class ConfigUpdater {
             if (line != null && line.trim().startsWith("-"))
                 continue;
 
-            if (line == null || line.trim().equals("") || line.trim().startsWith("#")) {
+            if (line == null || line.trim().isEmpty() || line.trim().startsWith("#")) {
                 builder.append(line).append("\n");
             } else {
                 lastLineIndentCount = setFullKey(keyBuilder, line, lastLineIndentCount);
@@ -224,9 +224,9 @@ public class ConfigUpdater {
                 appendSection(builder, (ConfigurationSection) value, prefixSpaces, yaml);
                 prefixSpaces.setLength(prefixSpaces.length() - 2);
             } else if (value instanceof List) {
-                builder.append(getListAsString((List) value, actualKey, prefixSpaces.toString(), yaml));
+                builder.append(getListAsString((List<?>) value, actualKey, prefixSpaces.toString(), yaml));
             } else {
-                builder.append(prefixSpaces.toString()).append(actualKey).append(": ").append(yaml.dump(value));
+                builder.append(prefixSpaces).append(actualKey).append(": ").append(yaml.dump(value));
             }
         }
     }
@@ -302,13 +302,7 @@ public class ConfigUpdater {
     }
 
     private static String getPrefixSpaces(int indents) {
-        StringBuilder builder = new StringBuilder();
-
-        for (int i = 0; i < indents; i++) {
-            builder.append("  ");
-        }
-
-        return builder.toString();
+        return "  ".repeat(Math.max(0, indents));
     }
 
     private static void appendPrefixSpaces(StringBuilder builder, int indents) {

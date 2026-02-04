@@ -1,25 +1,21 @@
 package me.davidml16.aparkour.handlers;
 
-import java.io.File;
-import java.io.IOException;
+import me.davidml16.aparkour.Main;
+import me.davidml16.aparkour.data.Parkour;
+import me.davidml16.aparkour.data.Reward;
+import me.davidml16.aparkour.managers.ColorManager;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.permissions.Permission;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import me.davidml16.aparkour.data.Parkour;
-import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Player;
-
-import me.davidml16.aparkour.Main;
-import me.davidml16.aparkour.data.Reward;
-import me.davidml16.aparkour.managers.ColorManager;
-import org.bukkit.permissions.Permission;
-
 public class RewardHandler {
 
-	private Main main;
+	private final Main main;
 	public RewardHandler(Main main) {
 		this.main = main;
 	}
@@ -27,7 +23,7 @@ public class RewardHandler {
 	public void loadRewards() {
 		Main.log.sendMessage(ColorManager.translate("  &eLoading rewards:"));
 		for(Parkour parkour : main.getParkourHandler().getParkours().values()) {
-			List<Reward> rewards = new ArrayList<Reward>();
+			List<Reward> rewards = new ArrayList<>();
 			FileConfiguration config = main.getParkourHandler().getConfig(parkour.getId());
 			if (config.contains("parkour.rewards")) {
 				if (config.getConfigurationSection("parkour.rewards") != null) {
@@ -51,10 +47,10 @@ public class RewardHandler {
 				}
 				parkour.setRewards(rewards);
 			}
-			Main.log.sendMessage(ColorManager.translate("    &a'" + parkour.getName() + "' &7- " + (rewards.size() > 0 ? "&a" : "&c") + rewards.size() + " rewards"));
+			Main.log.sendMessage(ColorManager.translate("    &a'" + parkour.getName() + "' &7- " + (!rewards.isEmpty() ? "&a" : "&c") + rewards.size() + " rewards"));
 		}
 
-		if(main.getParkourHandler().getParkours().size() == 0)
+		if(main.getParkourHandler().getParkours().isEmpty())
 			Main.log.sendMessage(ColorManager.translate("    &cNo rewards has been loaded!"));
 
 		Main.log.sendMessage(ColorManager.translate(""));

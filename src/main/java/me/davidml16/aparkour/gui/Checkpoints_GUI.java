@@ -26,16 +26,16 @@ import java.util.*;
 
 public class Checkpoints_GUI implements Listener {
 
-    private HashMap<UUID, Pair> opened;
-    private HashMap<String, Inventory> guis;
-    private List<Integer> borders;
+    private final HashMap<UUID, Pair> opened;
+    private final HashMap<String, Inventory> guis;
+    private final List<Integer> borders;
 
-    private Main main;
+    private final Main main;
 
     public Checkpoints_GUI(Main main) {
         this.main = main;
-        this.opened = new HashMap<UUID, Pair>();
-        this.guis = new HashMap<String, Inventory>();
+        this.opened = new HashMap<>();
+        this.guis = new HashMap<>();
         this.borders = Arrays.asList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 40, 42, 43, 44);
         this.main.getServer().getPluginManager().registerEvents(this, this.main);
     }
@@ -120,7 +120,7 @@ public class Checkpoints_GUI implements Listener {
 
         if (checkpoints.size() > 21) checkpoints = checkpoints.subList(page * 21, ((page * 21) + 21) > checkpoints.size() ? checkpoints.size() : (page * 21) + 21);
 
-        if(checkpoints.size() > 0) {
+        if(!checkpoints.isEmpty()) {
             int iterator = (page * 21) + 1;
             for (Plate checkpoint : checkpoints) {
                 Location loc = checkpoint.getLocation();
@@ -160,7 +160,6 @@ public class Checkpoints_GUI implements Listener {
         Sounds.playSound(p, p.getLocation(), Sounds.MySound.CLICK, 10, 2);
     }
 
-    @SuppressWarnings("deprecation")
     @EventHandler
     public void onInventoryClickEvent(InventoryClickEvent e) {
         Player p = (Player) e.getWhoClicked();
@@ -188,7 +187,7 @@ public class Checkpoints_GUI implements Listener {
             } else if ((slot >= 10 && slot <= 16) || (slot >= 19 && slot <= 25) || (slot >= 28 && slot <= 34)) {
                 if (e.getCurrentItem().getType() == Material.AIR) return;
 
-                if (parkour.getCheckpoints().size() == 0) return;
+                if (parkour.getCheckpoints().isEmpty()) return;
 
                 int checkpointID = Integer.parseInt(ChatColor.stripColor(e.getCurrentItem().getItemMeta().getDisplayName()).replaceAll("Checkpoint #", ""));
                 main.getParkourHandler().removeCheckpointHolograms(parkour);

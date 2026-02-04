@@ -1,5 +1,12 @@
 package me.davidml16.aparkour.handlers;
 
+import me.davidml16.aparkour.Main;
+import me.davidml16.aparkour.managers.ColorManager;
+import me.davidml16.aparkour.utils.ConfigUpdater;
+import org.bukkit.configuration.MemorySection;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -8,21 +15,13 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import me.davidml16.aparkour.managers.ColorManager;
-import me.davidml16.aparkour.utils.ConfigUpdater;
-import org.bukkit.configuration.MemorySection;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-
-import me.davidml16.aparkour.Main;
-
 public class LanguageHandler {
 
 	private String language = null;
 
-	private HashMap<String, String> messages;
+	private final HashMap<String, String> messages;
 
-	private Main main;
+	private final Main main;
 
 	public LanguageHandler(Main main, String language) {
 		this.main = main;
@@ -30,7 +29,7 @@ public class LanguageHandler {
 		loadLanguage("en");
 		loadLanguage("es");
 		this.language = checkLanguage(language);
-		this.messages = new HashMap<String, String>();
+		this.messages = new HashMap<>();
 	}
 
 	public String getLanguage() {
@@ -85,7 +84,7 @@ public class LanguageHandler {
 
 		cfg.options().header("\nThis is the messsages file.\nYou can change any messages that are in this file\n\nIf you want to reset a message back to the default,\ndelete the entire line the message is on and restart the server.\n\t");
 
-		Map<String, String> msgDefaults = new LinkedHashMap<String, String>();
+		Map<String, String> msgDefaults = new LinkedHashMap<>();
 
 		InputStreamReader input = new InputStreamReader(main.getResource("language/messages_" + lang + ".yml"));
 		FileConfiguration data = YamlConfiguration.loadConfiguration(input);

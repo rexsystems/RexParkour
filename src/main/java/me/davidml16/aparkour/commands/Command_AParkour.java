@@ -9,7 +9,6 @@ import me.davidml16.aparkour.data.ParkourSession;
 import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.ActionBar;
 import me.davidml16.aparkour.utils.MessageUtils;
-import me.davidml16.aparkour.utils.NBTEditor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.Command;
@@ -25,7 +24,7 @@ import java.util.UUID;
 
 public class Command_AParkour implements CommandExecutor {
 
-    private Main main;
+    private final Main main;
     public Command_AParkour(Main main) {
         this.main = main;
     }
@@ -48,11 +47,11 @@ public class Command_AParkour implements CommandExecutor {
 
             Player p = (Player) sender;
 
-            if (main.getParkourHandler().getParkours().size() > 0) {
+            if (!main.getParkourHandler().getParkours().isEmpty()) {
                 main.getStatsGUI().open(p);
             } else {
                 String message = main.getLanguageHandler().getMessage("Commands.NoStats");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
             }
             return true;
@@ -155,7 +154,7 @@ public class Command_AParkour implements CommandExecutor {
                 main.getPluginManager().reloadAll();
 
                 String message = main.getLanguageHandler().getMessage("Commands.Reload");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     sender.sendMessage(message);
 
                 return true;
@@ -165,7 +164,7 @@ public class Command_AParkour implements CommandExecutor {
 
                 if (!main.getPlayerDataHandler().playerHasPermission(p, "aparkour.admin")) {
                     String message = main.getLanguageHandler().getMessage("Commands.NoPerms");
-                    if(message.length() > 0)
+                    if(!message.isEmpty())
                         p.sendMessage(message);
                     return false;
                 }
@@ -174,7 +173,7 @@ public class Command_AParkour implements CommandExecutor {
                 main.getPluginManager().reloadAll();
 
                 String message = main.getLanguageHandler().getMessage("Commands.Reload");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     sender.sendMessage(message);
 
             }
@@ -192,7 +191,7 @@ public class Command_AParkour implements CommandExecutor {
 
             if (!main.getPlayerDataHandler().playerHasPermission(p, "aparkour.admin")) {
                 String message = main.getLanguageHandler().getMessage("Commands.NoPerms");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
                 return false;
             }
@@ -281,13 +280,9 @@ public class Command_AParkour implements CommandExecutor {
 
                 if(Bukkit.getPlayer(player) == null) {
 
-                    try {
-                        main.getDatabaseHandler().setTimes(UUID.fromString(uuid), 0L, 0L, id);
-                        sender.sendMessage(ColorManager.translate(
-                                main.getLanguageHandler().getPrefix() + " &aSuccesfully reseted times of parkour &e" + id + " &ato player &e" + player));
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
+                    main.getDatabaseHandler().setTimes(UUID.fromString(uuid), 0L, 0L, id);
+                    sender.sendMessage(ColorManager.translate(
+                            main.getLanguageHandler().getPrefix() + " &aSuccesfully reseted times of parkour &e" + id + " &ato player &e" + player));
 
                 } else {
 
@@ -295,11 +290,7 @@ public class Command_AParkour implements CommandExecutor {
 
                     main.getPlayerDataHandler().getData(target).setLastTime(0L, id);
                     main.getPlayerDataHandler().getData(target).setBestTime(0L, id);
-                    try {
-                        main.getDatabaseHandler().setTimes(target.getUniqueId(), 0L, 0L, id);
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
+                    main.getDatabaseHandler().setTimes(target.getUniqueId(), 0L, 0L, id);
                     main.getStatsHologramManager().reloadStatsHologram(target, id);
 
                     sender.sendMessage(ColorManager.translate(
@@ -315,7 +306,7 @@ public class Command_AParkour implements CommandExecutor {
 
                 if (!main.getPlayerDataHandler().playerHasPermission(p, "aparkour.admin")) {
                     String message = main.getLanguageHandler().getMessage("Commands.NoPerms");
-                    if(message.length() > 0)
+                    if(!message.isEmpty())
                         p.sendMessage(message);
                     return false;
                 }
@@ -350,13 +341,9 @@ public class Command_AParkour implements CommandExecutor {
 
                 if(Bukkit.getPlayer(player) == null) {
 
-                    try {
-                        main.getDatabaseHandler().setTimes(UUID.fromString(uuid), 0L, 0L, id);
-                        p.sendMessage(ColorManager.translate(
-                                main.getLanguageHandler().getPrefix() + " &aSuccesfully reseted times of parkour &e" + id + " &ato player &e" + player));
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
+                    main.getDatabaseHandler().setTimes(UUID.fromString(uuid), 0L, 0L, id);
+                    p.sendMessage(ColorManager.translate(
+                            main.getLanguageHandler().getPrefix() + " &aSuccesfully reseted times of parkour &e" + id + " &ato player &e" + player));
 
                 } else {
 
@@ -364,11 +351,7 @@ public class Command_AParkour implements CommandExecutor {
 
                     main.getPlayerDataHandler().getData(target).setLastTime(0L, id);
                     main.getPlayerDataHandler().getData(target).setBestTime(0L, id);
-                    try {
-                        main.getDatabaseHandler().setTimes(target.getUniqueId(), 0L, 0L, id);
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
+                    main.getDatabaseHandler().setTimes(target.getUniqueId(), 0L, 0L, id);
                     main.getStatsHologramManager().reloadStatsHologram(target, id);
 
                     p.sendMessage(ColorManager.translate(
@@ -391,7 +374,7 @@ public class Command_AParkour implements CommandExecutor {
 
             if (!main.getPlayerDataHandler().playerHasPermission(p, "aparkour.admin")) {
                 String message = main.getLanguageHandler().getMessage("Commands.NoPerms");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
                 return false;
             }
@@ -426,7 +409,7 @@ public class Command_AParkour implements CommandExecutor {
                 p.teleport(session.getParkour().getSpawn());
 
                 String message = main.getLanguageHandler().getMessage("Messages.Return");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
 
                 main.getParkourHandler().resetPlayer(p);
@@ -437,7 +420,7 @@ public class Command_AParkour implements CommandExecutor {
                 return true;
             } else {
                 String message = main.getLanguageHandler().getMessage("Messages.NotInParkour");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
                 return false;
             }
@@ -456,7 +439,7 @@ public class Command_AParkour implements CommandExecutor {
 
                 if (session.getLastCheckpoint() < 0) {
                     String message = main.getLanguageHandler().getMessage("Messages.Return");
-                    if(message.length() > 0)
+                    if(!message.isEmpty())
                         p.sendMessage(message);
 
                     if(main.isKickParkourOnFail()) {
@@ -474,7 +457,7 @@ public class Command_AParkour implements CommandExecutor {
                 } else if (session.getLastCheckpoint() >= 0) {
                     p.teleport(session.getLastCheckpointLocation());
                     String message = main.getLanguageHandler().getMessage("Messages.ReturnCheckpoint");
-                    if(message.length() > 0)
+                    if(!message.isEmpty())
                         p.sendMessage(message.replaceAll("%checkpoint%", Integer.toString(session.getLastCheckpoint() + 1)));
                     Bukkit.getPluginManager().callEvent(new ParkourCheckpointEvent(p, session.getParkour()));
                 }
@@ -485,7 +468,7 @@ public class Command_AParkour implements CommandExecutor {
                 return true;
             } else {
                 String message = main.getLanguageHandler().getMessage("Messages.NotInParkour");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
                 return false;
             }
@@ -501,7 +484,7 @@ public class Command_AParkour implements CommandExecutor {
 
             if (!main.getPlayerDataHandler().playerHasPermission(p, "aparkour.admin")) {
                 String message = main.getLanguageHandler().getMessage("Commands.NoPerms");
-                if(message.length() > 0)
+                if(!message.isEmpty())
                     p.sendMessage(message);
                 return false;
             }
@@ -596,7 +579,7 @@ public class Command_AParkour implements CommandExecutor {
         p.sendMessage(ColorManager.translate("  &a&lParkours availables:"));
         p.sendMessage("");
 
-        if (main.getParkourHandler().getParkours().size() == 0) {
+        if (main.getParkourHandler().getParkours().isEmpty()) {
             p.sendMessage(ColorManager.translate("    &7- &c&lAny parkour created!"));
         } else {
             for (Parkour parkour : main.getParkourHandler().getParkours().values()) {

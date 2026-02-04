@@ -8,7 +8,9 @@ import me.davidml16.aparkour.data.Reward;
 import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.ItemBuilder;
 import me.davidml16.aparkour.utils.Sounds;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,16 +24,16 @@ import java.util.*;
 
 public class Rewards_GUI implements Listener {
 
-    private HashMap<UUID, Pair> opened;
-    private HashMap<String, Inventory> guis;
-    private List<Integer> borders;
+    private final HashMap<UUID, Pair> opened;
+    private final HashMap<String, Inventory> guis;
+    private final List<Integer> borders;
 
-    private Main main;
+    private final Main main;
 
     public Rewards_GUI(Main main) {
         this.main = main;
-        this.opened = new HashMap<UUID, Pair>();
-        this.guis = new HashMap<String, Inventory>();
+        this.opened = new HashMap<>();
+        this.guis = new HashMap<>();
         this.borders = Arrays.asList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 40, 42, 43, 44);
         this.main.getServer().getPluginManager().registerEvents(this, this.main);
     }
@@ -116,7 +118,7 @@ public class Rewards_GUI implements Listener {
 
         if (rewards.size() > 21) rewards = rewards.subList(page * 21, ((page * 21) + 21) > rewards.size() ? rewards.size() : (page * 21) + 21);
 
-        if(rewards.size() > 0) {
+        if(!rewards.isEmpty()) {
             for (Reward reward : rewards) {
                 gui.addItem(new ItemBuilder(Material.GOLD_NUGGET, 1)
                         .setName(ColorManager.translate("&a" + reward.getId()))
@@ -154,7 +156,6 @@ public class Rewards_GUI implements Listener {
         Sounds.playSound(p, p.getLocation(), Sounds.MySound.CLICK, 10, 2);
     }
 
-    @SuppressWarnings("deprecation")
     @EventHandler
     public void onInventoryClickEvent(InventoryClickEvent e) {
         Player p = (Player) e.getWhoClicked();
@@ -182,7 +183,7 @@ public class Rewards_GUI implements Listener {
             } else if ((slot >= 10 && slot <= 16) || (slot >= 19 && slot <= 25) || (slot >= 28 && slot <= 34)) {
                 if (e.getCurrentItem().getType() == Material.AIR) return;
 
-                if (parkour.getRewards().size() == 0) return;
+                if (parkour.getRewards().isEmpty()) return;
 
                 String rewardID = ChatColor.stripColor(e.getCurrentItem().getItemMeta().getDisplayName());
                 for(Reward reward : parkour.getRewards()) {

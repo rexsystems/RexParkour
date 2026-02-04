@@ -10,7 +10,7 @@ public class ParkourItems {
     private ItemStack returnItem;
     private ItemStack checkpointItem;
 
-    private Main main;
+    private final Main main;
     public ParkourItems(Main main) {
         this.main = main;
     }

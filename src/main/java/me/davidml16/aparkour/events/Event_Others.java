@@ -1,10 +1,8 @@
 package me.davidml16.aparkour.events;
 
 import me.davidml16.aparkour.Main;
-import me.davidml16.aparkour.data.Parkour;
 import me.davidml16.aparkour.enums.CommandBlockType;
 import me.davidml16.aparkour.managers.ColorManager;
-import me.davidml16.aparkour.utils.ParkourItems;
 import me.davidml16.aparkour.utils.Sounds;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -23,7 +21,7 @@ import java.sql.SQLException;
 
 public class Event_Others implements Listener {
 
-    private Main main;
+    private final Main main;
     public Event_Others(Main main) {
         this.main = main;
     }
@@ -105,11 +103,7 @@ public class Event_Others implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         main.getPlayerDataHandler().loadPlayerData(p);
-        try {
-            main.getDatabaseHandler().updatePlayerName(p);
-        } catch (SQLException e1) {
-            e1.printStackTrace();
-        }
+        main.getDatabaseHandler().updatePlayerName(p);
     }
 
     @EventHandler
@@ -133,11 +127,7 @@ public class Event_Others implements Listener {
 
         main.getPlayerDataHandler().getPlayersData().remove(p.getUniqueId());
 
-        try {
-            main.getDatabaseHandler().updatePlayerName(p);
-        } catch (SQLException e1) {
-            e1.printStackTrace();
-        }
+        main.getDatabaseHandler().updatePlayerName(p);
     }
 
     @EventHandler

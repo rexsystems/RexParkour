@@ -1,10 +1,5 @@
 package me.davidml16.aparkour.utils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -15,6 +10,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Easily create itemstacks, without messing your hands.
  * <i>Note that if you do use this in one of your projects, leave this notice.</i>
@@ -23,7 +23,7 @@ import org.bukkit.inventory.meta.SkullMeta;
  * @author NonameSL
  */
 public class ItemBuilder {
-    private ItemStack is;
+    private final ItemStack is;
 
     /**
      * Create a new ItemBuilder from scratch.
@@ -126,7 +126,7 @@ public class ItemBuilder {
             SkullMeta im = (SkullMeta) is.getItemMeta();
             im.setOwner(owner.getName());
             is.setItemMeta(im);
-        } catch (ClassCastException expected) {
+        } catch (ClassCastException ignored) {
         }
         return this;
     }
@@ -282,7 +282,7 @@ public class ItemBuilder {
             LeatherArmorMeta im = (LeatherArmorMeta) is.getItemMeta();
             im.setColor(color);
             is.setItemMeta(im);
-        } catch (ClassCastException expected) {
+        } catch (ClassCastException ignored) {
         }
         return this;
     }

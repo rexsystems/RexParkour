@@ -1,26 +1,24 @@
 package me.davidml16.aparkour.handlers;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.UUID;
-
 import me.davidml16.aparkour.Main;
+import me.davidml16.aparkour.data.Profile;
 import me.davidml16.aparkour.managers.ColorManager;
 import me.davidml16.aparkour.utils.RepeatingTask;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import me.davidml16.aparkour.data.Profile;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.scheduler.BukkitTask;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.UUID;
 
 public class PlayerDataHandler {
 
-	public HashMap<UUID, Profile> data = new HashMap<UUID, Profile>();
+	public final HashMap<UUID, Profile> data = new HashMap<>();
 
-	private Main main;
+	private final Main main;
 	public PlayerDataHandler(Main main) {
 		this.main = main;
 	}
@@ -51,13 +49,11 @@ public class PlayerDataHandler {
 
 		main.getStatsHologramManager().loadStatsHolograms(p);
 
-		main.getDatabaseHandler().getPlayerLastTimes(p.getUniqueId()).thenAccept(lastTimes -> {
-			profile.setLastTimes((HashMap<String, Long>) lastTimes);
-		});
+		main.getDatabaseHandler().getPlayerLastTimes(p.getUniqueId()).thenAccept(lastTimes ->
+				profile.setLastTimes((HashMap<String, Long>) lastTimes));
 
-		main.getDatabaseHandler().getPlayerBestTimes(p.getUniqueId()).thenAccept(bestTimes -> {
-			profile.setBestTimes((HashMap<String, Long>) bestTimes);
-		});
+		main.getDatabaseHandler().getPlayerBestTimes(p.getUniqueId()).thenAccept(bestTimes ->
+				profile.setBestTimes((HashMap<String, Long>) bestTimes));
 
 		for(String parkour : main.getParkourHandler().getParkours().keySet()) {
 			RepeatingTask task = new RepeatingTask(main, 0, 10) {

@@ -104,11 +104,10 @@ public class ReflectionUtils {
      *
      * @param player the player to send the packet to.
      * @param packet the packet to send.
-     * @return the async thread handling the packet.
      * @since 1.0.0
      */
-    public static CompletableFuture<Void> sendPacket(Player player, Object packet) {
-        return CompletableFuture.runAsync(() -> {
+    public static void sendPacket(Player player, Object packet) {
+        CompletableFuture.runAsync(() -> {
             try {
                 Object handle = GET_HANDLE.invoke(player);
                 Object connection = PLAYER_CONNECTION.invoke(handle);

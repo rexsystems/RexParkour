@@ -1,19 +1,16 @@
 package me.davidml16.aparkour.managers;
 
-import java.util.HashMap;
-import java.util.concurrent.TimeUnit;
-
-import me.davidml16.aparkour.data.Parkour;
+import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.utils.MillisecondConverter;
 import org.bukkit.entity.Player;
 
-import me.davidml16.aparkour.Main;
+import java.util.HashMap;
 
 public class TimerManager {
 	
-	private boolean actionBarEnabled;
+	private final boolean actionBarEnabled;
 
-	private Main main;
+	private final Main main;
 
 	public TimerManager(Main main) {
 		this.main = main;
@@ -38,7 +35,7 @@ public class TimerManager {
 	}
 
 	public HashMap<String, String> getLastTimes(Player p) {
-		HashMap<String, String> times = new HashMap<String, String>();
+		HashMap<String, String> times = new HashMap<>();
 		for (String parkour : main.getParkourHandler().getParkours().keySet()) {
 			long total = main.getPlayerDataHandler().getData(p).getLastTimes().get(parkour);
 			times.put(parkour, millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), total));
@@ -48,7 +45,7 @@ public class TimerManager {
 	}
 
 	public HashMap<String, String> getBestTimes(Player p) {
-		HashMap<String, String> times = new HashMap<String, String>();
+		HashMap<String, String> times = new HashMap<>();
 		for (String parkour : main.getParkourHandler().getParkours().keySet()) {
 			long total = main.getPlayerDataHandler().getData(p).getBestTimes().get(parkour);
 			times.put(parkour, millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), total));

@@ -14,11 +14,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 
-import java.util.concurrent.TimeUnit;
-
 public class Event_PlateCheckpoint implements Listener {
 
-	private Main main;
+	private final Main main;
 	public Event_PlateCheckpoint(Main main) {
 		this.main = main;
 	}
@@ -53,7 +51,7 @@ public class Event_PlateCheckpoint implements Listener {
 								session.setLastCheckpointLocation(loc);
 
 								String message = main.getLanguageHandler().getMessage("Messages.Checkpoint");
-								if(message.length() > 0)
+								if(!message.isEmpty())
 									p.sendMessage(message
 											.replaceAll("%checkpoint%", Integer.toString(session.getLastCheckpoint() + 1))
 											.replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"),session.getLiveTime())));
