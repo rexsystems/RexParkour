@@ -133,7 +133,8 @@ public class MySQL implements Database {
             Connection connection = null;
             try {
                 connection = hikari.getConnection();
-                ps = connection.prepareStatement("DELETE FROM ap_times WHERE parkourID = '" + parkour + "'");
+                ps = connection.prepareStatement("DELETE FROM ap_times WHERE parkourID = ?");
+                ps.setString(1, parkour);
                 ps.execute();
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -162,7 +163,9 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection = hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?");
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
             rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -202,7 +205,8 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection = hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + p.getUniqueId().toString() + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = ?");
+            ps.setString(1, p.getUniqueId().toString());
             rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -256,7 +260,8 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection =  hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + uuid + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = ?");
+            ps.setString(1, uuid);
             rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -280,7 +285,8 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection =  hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = '" + name + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = ?");
+            ps.setString(1, name);
             rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -303,7 +309,9 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection = hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?");
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
 
             rs = ps.executeQuery();
             while (rs.next()) {
@@ -326,7 +334,9 @@ public class MySQL implements Database {
         Connection connection = null;
         try {
             connection = hikari.getConnection();
-            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';");
+            ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?");
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
 
             rs = ps.executeQuery();
             while (rs.next()) {
@@ -430,7 +440,9 @@ public class MySQL implements Database {
             Connection connection = null;
             try {
                 connection = hikari.getConnection();
-                ps = connection.prepareStatement("SELECT * FROM ap_times WHERE bestTime != 0 AND parkourID = '" + id + "' ORDER BY bestTime ASC LIMIT " + amount + ";");
+                ps = connection.prepareStatement("SELECT * FROM ap_times WHERE bestTime != 0 AND parkourID = ? ORDER BY bestTime ASC LIMIT ?");
+                ps.setString(1, id);
+                ps.setInt(2, amount);
 
                 rs = ps.executeQuery();
                 while (rs.next()) {

@@ -69,7 +69,8 @@ public class SQLite implements Database {
         Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
             PreparedStatement ps = null;
             try {
-                ps = connection.prepareStatement("DELETE FROM ap_times WHERE parkourID = '" + parkour + "'");
+                ps = connection.prepareStatement("DELETE FROM ap_times WHERE parkourID = ?");
+                ps.setString(1, parkour);
                 ps.execute();
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -87,10 +88,13 @@ public class SQLite implements Database {
 
     public boolean hasData(UUID uuid, String parkour) throws SQLException {
 
-        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
-
-            if (rs.next()) {
-                return true;
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?")) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -111,10 +115,12 @@ public class SQLite implements Database {
 
     public boolean hasName(Player p) throws SQLException {
 
-        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + p.getUniqueId().toString() + "';"); ResultSet rs = ps.executeQuery()) {
-
-            if (rs.next()) {
-                return true;
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = ?")) {
+            ps.setString(1, p.getUniqueId().toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -149,7 +155,8 @@ public class SQLite implements Database {
         PreparedStatement ps = null;
         ResultSet rs = null;
 
-        ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = '" + uuid + "';");
+        ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE UUID = ?");
+        ps.setString(1, uuid);
         rs = ps.executeQuery();
 
         if (rs.next()) {
@@ -160,10 +167,12 @@ public class SQLite implements Database {
     }
 
     public String getPlayerUUID(String name) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = '" + name + "';"); ResultSet rs = ps.executeQuery()) {
-
-            if (rs.next()) {
-                return rs.getString("UUID");
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_playernames WHERE NAME = ?")) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("UUID");
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -174,10 +183,13 @@ public class SQLite implements Database {
 
     public Long getLastTime(UUID uuid, String parkour) {
 
-        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                return rs.getLong("lastTime");
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?")) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    return rs.getLong("lastTime");
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -188,10 +200,13 @@ public class SQLite implements Database {
 
     public Long getBestTime(UUID uuid, String parkour) throws SQLException {
 
-        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = '" + uuid.toString() + "' AND parkourID = '" + parkour + "';"); ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                return rs.getLong("bestTime");
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM ap_times WHERE UUID = ? AND parkourID = ?")) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, parkour);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    return rs.getLong("bestTime");
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -276,7 +291,9 @@ public class SQLite implements Database {
             ResultSet rs = null;
             List<LeaderboardEntry> times = new ArrayList<>();
             try {
-                ps = connection.prepareStatement("SELECT * FROM ap_times WHERE bestTime != 0 AND parkourID = '" + id + "' ORDER BY bestTime ASC LIMIT " + amount + ";");
+                ps = connection.prepareStatement("SELECT * FROM ap_times WHERE bestTime != 0 AND parkourID = ? ORDER BY bestTime ASC LIMIT ?");
+                ps.setString(1, id);
+                ps.setInt(2, amount);
 
                 rs = ps.executeQuery();
                 while (rs.next()) {
