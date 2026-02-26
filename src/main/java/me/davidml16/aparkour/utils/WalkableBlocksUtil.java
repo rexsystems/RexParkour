@@ -1,27 +1,36 @@
 package me.davidml16.aparkour.utils;
 
 import me.davidml16.aparkour.data.WalkableBlock;
+import org.bukkit.Material;
 
 import java.util.List;
 
 public class WalkableBlocksUtil {
 
-    public static boolean noContainsWalkable(List<WalkableBlock> walkableBlocks, int id, byte data) {
-        for(WalkableBlock walkableBlock : walkableBlocks) {
-            if(id == 43 && data == walkableBlock.getData() && walkableBlock.getId() == 44) return false;
-            if(id == 125 && data == walkableBlock.getData() && walkableBlock.getId() == 126) return false;
-            if(walkableBlock.isDirectional() && walkableBlock.getId() == id) return false;
-            if(walkableBlock.getId() == id && walkableBlock.getData() == data) return false;
-            if(walkableBlock.isSkull() && WalkableBlock.skullIDs.contains(id)) return false;
+    public static boolean noContainsWalkable(List<WalkableBlock> walkableBlocks, Material material) {
+        if (material == null || material.isAir()) return true;
+        String key = material.name();
+        for (WalkableBlock w : walkableBlocks) {
+            if (w.getMaterialKey().equals(key)) return false;
         }
         return true;
     }
 
-    public static WalkableBlock getWalkableBlock(List<WalkableBlock> walkableBlocks, int id, byte data) {
-        for(WalkableBlock walkableBlock : walkableBlocks) {
-            if(walkableBlock.getId() == id && walkableBlock.getData() == data) return walkableBlock;
+    public static boolean noContainsWalkable(List<WalkableBlock> walkableBlocks, int id, byte data) {
+        WalkableBlock fromLegacy = WalkableBlock.fromLegacy(id, data);
+        return noContainsWalkable(walkableBlocks, fromLegacy.getMaterial());
+    }
+
+    public static WalkableBlock getWalkableBlock(List<WalkableBlock> walkableBlocks, Material material) {
+        if (material == null) return null;
+        String key = material.name();
+        for (WalkableBlock w : walkableBlocks) {
+            if (w.getMaterialKey().equals(key)) return w;
         }
         return null;
     }
 
+    public static WalkableBlock getWalkableBlock(List<WalkableBlock> walkableBlocks, int id, byte data) {
+        return getWalkableBlock(walkableBlocks, WalkableBlock.fromLegacy(id, data).getMaterial());
+    }
 }

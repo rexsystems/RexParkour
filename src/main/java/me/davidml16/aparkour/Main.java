@@ -208,10 +208,9 @@ public class Main extends JavaPlugin {
 
         PluginDescriptionFile pdf = getDescription();
         log.sendMessage("");
-        log.sendMessage(ColorManager.translate("  &eAParkour Enabled!"));
-        log.sendMessage(ColorManager.translate("    &aVersion: &b" + pdf.getVersion()));
-        log.sendMessage(ColorManager.translate("    &aAuthor: &b" + pdf.getAuthors().get(0)));
-        log.sendMessage(ColorManager.translate("    &7Patched by nayskutzu"));
+        log.sendMessage(ColorManager.translate("  &6&lAParkour &r&ehas been enabled."));
+        log.sendMessage(ColorManager.translate("    &7Version &f" + pdf.getVersion() + " &7| &7Author &f" + pdf.getAuthors().get(0)));
+        log.sendMessage(ColorManager.translate("    &7Patched for 1.21 & FancyHolograms by &fnayskutzu"));
         log.sendMessage("");
 
         if(getConfig().getBoolean("CheckUpdates")) {
@@ -239,10 +238,8 @@ public class Main extends JavaPlugin {
     public void onDisable() {
         PluginDescriptionFile pdf = getDescription();
         log.sendMessage("");
-        log.sendMessage(ColorManager.translate("  &eAParkour Disabled!"));
-        log.sendMessage(ColorManager.translate("    &aVersion: &b" + pdf.getVersion()));
-        log.sendMessage(ColorManager.translate("    &aAuthor: &b" + pdf.getAuthors().get(0)));
-        log.sendMessage(ColorManager.translate("    &7Patched by nayskutzu"));
+        log.sendMessage(ColorManager.translate("  &6&lAParkour &r&ehas been disabled."));
+        log.sendMessage(ColorManager.translate("    &7Version &f" + pdf.getVersion()));
         log.sendMessage("");
 
         pluginManager.removePlayersFromParkour();

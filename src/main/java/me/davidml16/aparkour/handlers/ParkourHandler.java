@@ -150,11 +150,10 @@ public class ParkourHandler {
 					parkours.put(id, parkour);
 
 					if (!config.contains("parkour.icon")) {
-						config.set("parkour.icon", "389:0");
+						config.set("parkour.icon", "ITEM_FRAME");
 					} else {
-						int itemID = Integer.parseInt(config.getString("parkour.icon").split(":")[0]);
-						byte itemData = Byte.parseByte(config.getString("parkour.icon").split(":")[1]);
-						parkour.setIcon(new ItemBuilder(Material.getMaterial(itemID), 1).setDurability(itemData).toItemStack());
+						Material iconMat = parseIconMaterial(config.getString("parkour.icon"));
+						if (iconMat != null) parkour.setIcon(new ItemBuilder(iconMat, 1).toItemStack());
 					}
 
 					if (config.contains("parkour.walkableBlocks")) {
@@ -453,18 +452,39 @@ public class ParkourHandler {
 		return null;
 	}
 
+	/** Parse icon config value: "MATERIAL_NAME" or legacy "id:data" (389:0 = ITEM_FRAME). */
+	public static Material parseIconMaterial(String icon) {
+		if (icon == null || icon.isEmpty()) return Material.ITEM_FRAME;
+		if (icon.contains(":")) {
+			try {
+				int id = Integer.parseInt(icon.split(":")[0]);
+				if (id == 389) return Material.ITEM_FRAME;
+			} catch (NumberFormatException ignored) { }
+			return Material.ITEM_FRAME;
+		}
+		Material m = Material.matchMaterial(icon);
+		return m != null ? m : Material.ITEM_FRAME;
+	}
+
 	public List<WalkableBlock> getWalkableBlocks(String id) {
 		List<WalkableBlock> walkable = new ArrayList<>();
-		if(parkourConfigs.get(id).contains("parkour.walkableBlocks")) {
+		if (parkourConfigs.get(id).contains("parkour.walkableBlocks")) {
 			for (String block : parkourConfigs.get(id).getStringList("parkour.walkableBlocks")) {
-				String[] parts = block.split(":");
-				Material material = null;
-				material = Material.getMaterial(Integer.parseInt(parts[0]));
-				byte data = parts.length == 2 ? Byte.parseByte(parts[1]) : 0;
-				WalkableBlock walkableBlockk = new WalkableBlock(Integer.parseInt(parts[0]), data);
-				if (material != null && !walkable.contains(walkableBlockk)) {
-					walkable.add(walkableBlockk);
+				String trimmed = block.trim();
+				WalkableBlock wb;
+				if (trimmed.contains(":")) {
+					String[] parts = trimmed.split(":");
+					try {
+						int legacyId = Integer.parseInt(parts[0]);
+						byte data = parts.length >= 2 ? Byte.parseByte(parts[1]) : 0;
+						wb = WalkableBlock.fromLegacy(legacyId, data);
+					} catch (NumberFormatException e) {
+						wb = new WalkableBlock(trimmed);
+					}
+				} else {
+					wb = new WalkableBlock(trimmed);
 				}
+				if (!walkable.contains(wb)) walkable.add(wb);
 			}
 		}
 		return walkable;
@@ -472,18 +492,17 @@ public class ParkourHandler {
 
 	public List<String> getWalkableBlocksString(List<WalkableBlock> walkable) {
 		List<String> list = new ArrayList<>();
-		for(WalkableBlock block : walkable) {
-			list.add(Material.getMaterial(block.getId()).getId() + ":" + block.getData());
+		for (WalkableBlock block : walkable) {
+			list.add(block.getMaterialKey());
 		}
 		return list;
 	}
 
 	public void saveWalkableBlocksString(String id, List<WalkableBlock> walkable) {
 		List<String> list = new ArrayList<>();
-		for(WalkableBlock block : walkable) {
-			list.add(Material.getMaterial(block.getId()).getId() + ":" + block.getData());
+		for (WalkableBlock block : walkable) {
+			list.add(block.getMaterialKey());
 		}
-
 		parkourConfigs.get(id).set("parkour.walkableBlocks", list);
 		saveConfig(id);
 	}

@@ -51,10 +51,14 @@ CommandBlocker:
 
 
 # ENABLE HOLOGRAMS (requires FancyHolograms plugin)
-# Reload interval in seconds for top-times hologram and GUI
+# ReloadInterval: reload interval in seconds for top-times hologram and GUI
+# TopTimesFacePlayer: top-times hologram rotates to face the player (like start/end plate holograms)
+# TopTimesEntries: number of leaderboard entries shown (1-10)
 Hologram:
     Enabled: true
     ReloadInterval: 120
+    TopTimesFacePlayer: true
+    TopTimesEntries: 10
 
 
 # RETURN TO SPAWN ON PARKOUR END
@@ -75,6 +79,8 @@ Firework:
 # RETURN TO SPAWN WHEN PLAYER FLY
 ReturnOnFly:
     Enabled: true
+    # Delay in seconds before teleporting (0 = instant)
+    DelaySeconds: 0
 
 
 # RETURN TO SPAWN/CHECKPOINT IF YOU FALL OF SPECIFIED BLOCKS
@@ -86,6 +92,8 @@ ReturnOnFall:
 # ACTION BAR TIMER WHILE PLAYING PARKOUR
 ActionBarTimer:
     Enabled: true
+    # Show milliseconds in timer (e.g. 1:23.456)
+    ShowMilliseconds: true
 
 
 # PARKOUR ITEMS | IF YOU HAVE DISABLED, THE INVENTORY DON'T CLEAR

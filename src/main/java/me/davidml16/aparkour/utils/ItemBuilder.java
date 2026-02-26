@@ -55,13 +55,10 @@ public class ItemBuilder {
 
     /**
      * Create a new ItemBuilder from scratch.
-     *
-     * @param m          The material of the item.
-     * @param amount     The amount of the item.
-     * @param durability The durability of the item.
+     * Durability/data is ignored on 1.13+ (use specific Material e.g. LIME_WOOL instead).
      */
     public ItemBuilder(Material m, int amount, byte durability) {
-        is = new ItemStack(m, amount, durability);
+        is = new ItemStack(m, amount);
     }
 
     /**
@@ -74,12 +71,9 @@ public class ItemBuilder {
     }
 
     /**
-     * Change the durability of the item.
-     *
-     * @param dur The durability to set it to.
+     * No-op on 1.13+ (durability removed; use specific Material for variants).
      */
     public ItemBuilder setDurability(short dur) {
-        is.setDurability(dur);
         return this;
     }
 
@@ -154,11 +148,8 @@ public class ItemBuilder {
         return this;
     }
 
-    /**
-     * Sets infinity durability on the item by setting the durability to Short.MAX_VALUE.
-     */
+    /** No-op on 1.13+ (durability removed). */
     public ItemBuilder setInfinityDurability() {
-        is.setDurability(Short.MAX_VALUE);
         return this;
     }
 
@@ -208,8 +199,8 @@ public class ItemBuilder {
      */
     public ItemBuilder removeLoreLine(int index) {
         ItemMeta im = is.getItemMeta();
-        List<String> lore = new ArrayList<>(im.getLore());
-        if (index < 0 || index > lore.size()) return this;
+        List<String> lore = im.getLore() != null ? new ArrayList<>(im.getLore()) : new ArrayList<>();
+        if (index < 0 || index >= lore.size()) return this;
         lore.remove(index);
         im.setLore(lore);
         is.setItemMeta(im);
@@ -239,8 +230,8 @@ public class ItemBuilder {
      */
     public ItemBuilder addLoreLine(String line, int pos) {
         ItemMeta im = is.getItemMeta();
-        List<String> lore = new ArrayList<>(im.getLore());
-        lore.set(pos, line);
+        List<String> lore = im.getLore() != null ? new ArrayList<>(im.getLore()) : new ArrayList<>();
+        if (pos >= 0 && pos < lore.size()) lore.set(pos, line);
         im.setLore(lore);
         is.setItemMeta(im);
         return this;
@@ -252,23 +243,14 @@ public class ItemBuilder {
      *
      * @param color The color to put.
      */
-    @SuppressWarnings("deprecation")
+    /** No-op on 1.13+ (use colored Material e.g. LIME_DYE, RED_WOOL). */
     public ItemBuilder setDyeColor(DyeColor color) {
-        this.is.setDurability(color.getDyeData());
         return this;
     }
 
-    /**
-     * Sets the dye color of a wool item. Works only on wool.
-     *
-     * @param color The DyeColor to set the wool item to.
-     * @see ItemBuilder@setDyeColor(DyeColor)
-     * @deprecated As of version 1.2 changed to setDyeColor.
-     */
+    /** No-op on 1.13+ (use colored wool Material e.g. RED_WOOL). */
     @Deprecated
     public ItemBuilder setWoolColor(DyeColor color) {
-        if (!is.getType().equals(Material.WOOL)) return this;
-        this.is.setDurability(color.getDyeData());
         return this;
     }
 

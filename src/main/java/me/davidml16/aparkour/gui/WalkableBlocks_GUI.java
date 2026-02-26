@@ -56,7 +56,7 @@ public class WalkableBlocks_GUI implements Listener {
 
         Inventory gui = Bukkit.createInventory(null, 45, main.getLanguageHandler().getMessage("GUIs.WalkableBlocks.title").replaceAll("%parkour%", id));
 
-        ItemStack edge = new ItemBuilder(Material.STAINED_GLASS_PANE, 1).setDurability((short) 7).setName("").toItemStack();
+        ItemStack edge = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE, 1).setName("").toItemStack();
         ItemStack back = new ItemBuilder(Material.ARROW, 1).setName(ColorManager.translate("&aBack to config")).toItemStack();
 
         for (Integer i : borders) {
@@ -104,25 +104,25 @@ public class WalkableBlocks_GUI implements Listener {
         if (page > 0) {
             gui.setItem(18, new ItemBuilder(Material.ENDER_PEARL, 1).setName(ColorManager.translate("&aPrevious page")).toItemStack());
         } else {
-            gui.setItem(18, new ItemBuilder(Material.STAINED_GLASS_PANE, 1).setDurability((short) 7).setName("").toItemStack());
+            gui.setItem(18, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE, 1).setName("").toItemStack());
         }
 
         if (walkable.size() > (page + 1) * 21) {
             gui.setItem(26, new ItemBuilder(Material.ENDER_PEARL, 1).setName(ColorManager.translate("&aNext page")).toItemStack());
         } else {
-            gui.setItem(26, new ItemBuilder(Material.STAINED_GLASS_PANE, 1).setDurability((short) 7).setName("").toItemStack());
+            gui.setItem(26, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE, 1).setName("").toItemStack());
         }
 
         if (walkable.size() > 21) walkable = walkable.subList(page * 21, ((page * 21) + 21) > walkable.size() ? walkable.size() : (page * 21) + 21);
 
         if(!walkable.isEmpty()) {
             for (WalkableBlock block : walkable) {
-                String name = Material.getMaterial(block.getId()).name().replaceAll("_", " ");
-                byte data = block.getData();
-                gui.addItem(new ItemBuilder(Material.getMaterial(block.getId()), 1, data).setName(ColorManager.translate("&a" + name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase())).setLore("", ColorManager.translate("&eClick to remove!")).toItemStack());
+                String name = block.getMaterialKey().replace("_", " ");
+                String displayName = name.isEmpty() ? "Block" : name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+                gui.addItem(new ItemBuilder(block.getMaterial(), 1).setName(ColorManager.translate("&a" + displayName)).setLore("", ColorManager.translate("&eClick to remove!")).toItemStack());
             }
         } else {
-            gui.setItem(22, new ItemBuilder(Material.STAINED_GLASS_PANE, 1).setDurability((short) 14).setName(ColorManager.translate("&cAny walkable block selected")).setLore(
+            gui.setItem(22, new ItemBuilder(Material.RED_STAINED_GLASS_PANE, 1).setName(ColorManager.translate("&cAny walkable block selected")).setLore(
                     "",
                     ColorManager.translate(" &7You dont have any "),
                     ColorManager.translate(" &7walkable block selected. "),
@@ -172,43 +172,36 @@ public class WalkableBlocks_GUI implements Listener {
                 main.getConfigGUI().open(p, id);
             } else if (slot >= 45 && slot <= 80) {
                 List<WalkableBlock> walkable = parkour.getWalkableBlocks();
-
-                    if (e.getCurrentItem().getType() == Material.AIR) return;
-
-                    int itemId = e.getCurrentItem().getTypeId();
-                    byte data = e.getCurrentItem().getData().getData();
-
-                    if (e.getCurrentItem().getType().name().contains("PLATE")) {
-                        Sounds.playSound(p, p.getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
+                Material mat = e.getCurrentItem().getType();
+                if (mat == Material.AIR) return;
+                if (mat.name().contains("PLATE")) {
+                    Sounds.playSound(p, p.getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
+                } else {
+                    if (WalkableBlocksUtil.noContainsWalkable(walkable, mat)) {
+                        p.sendMessage(ColorManager.translate(main.getLanguageHandler().getPrefix()
+                                + " &aYou added &e" + mat.name() + " &ato walkable blocks of parkour &e" + id));
+                        walkable.add(new WalkableBlock(mat.name()));
+                        parkour.setWalkableBlocks(walkable);
+                        reloadGUI(id);
+                        Sounds.playSound(p, p.getLocation(), Sounds.MySound.CLICK, 10, 2);
                     } else {
-                        if (WalkableBlocksUtil.noContainsWalkable(walkable, itemId, data)) {
-                            p.sendMessage(ColorManager.translate(main.getLanguageHandler().getPrefix()
-                                    + " &aYou added &e" + e.getCurrentItem().getType().name() + " &ato walkable blocks of parkour &e" + id));
-                            WalkableBlock walkableBlock = new WalkableBlock(itemId, data);
-                            walkable.add(walkableBlock);
-                            parkour.setWalkableBlocks(walkable);
-                            reloadGUI(id);
-                            Sounds.playSound(p, p.getLocation(), Sounds.MySound.CLICK, 10, 2);
-                        } else {
-                            p.sendMessage(ColorManager.translate(main.getLanguageHandler().getPrefix()
-                                    + " &cThe block &e" + e.getCurrentItem().getType().name() + " &calready exists in walkable blocks of parkour &e" + id));
-                            Sounds.playSound(p, p.getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
-                        }
+                        p.sendMessage(ColorManager.translate(main.getLanguageHandler().getPrefix()
+                                + " &cThe block &e" + mat.name() + " &calready exists in walkable blocks of parkour &e" + id));
+                        Sounds.playSound(p, p.getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
+                    }
                 }
             } else if ((slot >= 10 && slot <= 16) || (slot >= 19 && slot <= 25) || (slot >= 28 && slot <= 34)) {
                 if (e.getCurrentItem().getType() == Material.AIR) return;
-
                 if (parkour.getWalkableBlocks().isEmpty()) return;
-
-                int itemId = e.getCurrentItem().getTypeId();
-                byte data = e.getCurrentItem().getData().getData();
-
+                Material mat = e.getCurrentItem().getType();
                 p.sendMessage(ColorManager.translate(main.getLanguageHandler().getPrefix()
-                        + " &aYou removed &e" + e.getCurrentItem().getType().name() + " &afrom walkable blocks of parkour &e" + id));
+                        + " &aYou removed &e" + mat.name() + " &afrom walkable blocks of parkour &e" + id));
                 List<WalkableBlock> walkable = parkour.getWalkableBlocks();
-                WalkableBlock walkableBlock = WalkableBlocksUtil.getWalkableBlock(walkable, itemId, data);
-                walkable.remove(walkableBlock);
-                parkour.setWalkableBlocks(walkable);
+                WalkableBlock walkableBlock = WalkableBlocksUtil.getWalkableBlock(walkable, mat);
+                if (walkableBlock != null) {
+                    walkable.remove(walkableBlock);
+                    parkour.setWalkableBlocks(walkable);
+                }
                 reloadGUI(id);
                 Sounds.playSound(p, p.getLocation(), Sounds.MySound.CLICK, 10, 2);
             }

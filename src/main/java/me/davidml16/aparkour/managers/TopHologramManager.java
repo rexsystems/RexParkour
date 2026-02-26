@@ -8,6 +8,7 @@ import me.davidml16.aparkour.Main;
 import me.davidml16.aparkour.data.LeaderboardEntry;
 import me.davidml16.aparkour.data.Parkour;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Display;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +37,10 @@ public class TopHologramManager {
 	public void setReloadInterval(int reloadInterval) { this.reloadInterval = reloadInterval; }
 	public void restartTimeLeft() { this.timeLeft = reloadInterval; }
 
+	private int getTopTimesEntries() {
+		return Math.min(10, Math.max(1, main.getConfig().getInt("Hologram.TopTimesEntries", 10)));
+	}
+
 	public void loadTopHolograms() {
 		topHolograms.clear();
 		if (main.isHologramsEnabled()) {
@@ -45,7 +50,7 @@ public class TopHologramManager {
 		}
 	}
 
-	/** Builds all lines for one top hologram: bottom to top = footer, body 10..1, header (like HolographicDisplays). */
+	/** Builds all lines for one top hologram. FancyHolograms: index 0 = top, lines stack downward. Order: header, body 1..10, footer. */
 	private List<String> buildTopHologramLines(Parkour parkour, java.util.List<LeaderboardEntry> leaderboard, String footerLine) {
 		String headerLine1 = main.getLanguageHandler().getMessage("Holograms.Top.Header.Line1").replaceAll("%parkour%", parkour.getName());
 		String headerLine2 = main.getLanguageHandler().getMessage("Holograms.Top.Header.Line2").replaceAll("%parkour%", parkour.getName());
@@ -60,30 +65,29 @@ public class TopHologramManager {
 						.replaceAll("%time%", main.getTimerManager().millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), entry.getTime())));
 				i++;
 			}
-			for (int j = bodyLines.size(); j < 10; j++) {
+			int entries = getTopTimesEntries();
+			for (int j = bodyLines.size(); j < entries; j++) {
 				bodyLines.add(main.getLanguageHandler().getMessage("Holograms.Top.Body.NoTime").replaceAll("%position%", Integer.toString(j + 1)));
 			}
 		} else {
-			for (int i = 0; i < 10; i++) {
+			int entries = getTopTimesEntries();
+			for (int i = 0; i < entries; i++) {
 				bodyLines.add(main.getLanguageHandler().getMessage("Holograms.Top.Body.NoTime").replaceAll("%position%", Integer.toString(i + 1)));
 			}
 		}
 
-		// FancyHolograms: index 0 = bottom, lines stack upward. So order = footer, body (10..1), header (title on top).
 		List<String> lines = new ArrayList<>();
-		lines.add(footerLine);
-		for (int i = bodyLines.size() - 1; i >= 0; i--) {
-			lines.add(bodyLines.get(i));
-		}
-		lines.add(headerLine2);
 		lines.add(headerLine1);
+		lines.add(headerLine2);
+		lines.addAll(bodyLines);
+		lines.add(footerLine);
 		return lines;
 	}
 
 	public void loadTopHologram(String id) {
 		if (main.isHologramsEnabled()) {
 			Parkour parkour = main.getParkourHandler().getParkours().get(id);
-			main.getDatabaseHandler().getParkourBestTimes(parkour.getId(), 10).thenAccept(leaderboard -> {
+			main.getDatabaseHandler().getParkourBestTimes(parkour.getId(), getTopTimesEntries()).thenAccept(leaderboard -> {
 				main.getLeaderboardHandler().addLeaderboard(parkour.getId(), leaderboard);
 				Bukkit.getScheduler().scheduleSyncDelayedTask(main, () -> {
 					if (parkour.getTopHologram() != null) {
@@ -95,6 +99,7 @@ public class TopHologramManager {
 						TextHologramData data = new TextHologramData(PREFIX_TOP + id, parkour.getTopHologram().clone().add(0.5D, 0.5D, 0.5D));
 						data.setText(lines);
 						data.setPersistent(false);
+						data.setBillboard(main.getConfig().getBoolean("Hologram.TopTimesFacePlayer", true) ? Display.Billboard.CENTER : Display.Billboard.FIXED);
 						Hologram hologram = manager.create(data);
 						manager.addHologram(hologram);
 						topHolograms.put(id, hologram);
@@ -115,14 +120,14 @@ public class TopHologramManager {
 								List<String> lines = data.getText();
 								if (!lines.isEmpty()) {
 									List<String> updated = new ArrayList<>(lines);
-									updated.set(0, main.getLanguageHandler().getMessage("Holograms.Top.Footer.Updating"));
+									updated.set(updated.size() - 1, main.getLanguageHandler().getMessage("Holograms.Top.Footer.Updating"));
 									data.setText(updated);
 									topHolograms.get(parkour.getId()).forceUpdate();
 								}
 							}
 						});
 					}
-					main.getDatabaseHandler().getParkourBestTimes(parkour.getId(), 10).thenAccept(leaderboard -> {
+					main.getDatabaseHandler().getParkourBestTimes(parkour.getId(), getTopTimesEntries()).thenAccept(leaderboard -> {
 						main.getLeaderboardHandler().addLeaderboard(parkour.getId(), leaderboard);
 						Bukkit.getScheduler().scheduleSyncDelayedTask(main, () -> {
 							if (parkour.getTopHologram() != null && topHolograms.containsKey(parkour.getId())) {
