@@ -1,7 +1,7 @@
 package me.davidml16.aparkour.data;
 
 import me.davidml16.aparkour.Main;
-import me.filoghost.holographicdisplays.api.hologram.Hologram;
+import de.oliver.fancyholograms.api.hologram.Hologram;
 import org.bukkit.GameMode;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;

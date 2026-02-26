@@ -62,8 +62,9 @@ public class CheckpointMenu implements ConversationAbandonedListener, CommonProm
                     return this;
                 case "2":
                     if(!parkour.getCheckpoints().isEmpty()) {
-                        if(parkour.getCheckpoints().get(parkour.getCheckpoints().size() - 1).getHologram() != null)
-                            parkour.getCheckpoints().get(parkour.getCheckpoints().size() - 1).getHologram().delete();
+                        if (parkour.getCheckpoints().get(parkour.getCheckpoints().size() - 1).getHologram() != null) {
+                            de.oliver.fancyholograms.api.FancyHologramsPlugin.get().getHologramManager().removeHologram(parkour.getCheckpoints().get(parkour.getCheckpoints().size() - 1).getHologram());
+                        }
                         parkour.getCheckpoints().remove(parkour.getCheckpoints().size() - 1);
 
                         Location loc2 = parkour.getCheckpointLocations().get(parkour.getCheckpointLocations().size() - 1);

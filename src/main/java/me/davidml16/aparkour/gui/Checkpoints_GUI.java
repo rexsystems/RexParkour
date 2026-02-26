@@ -191,8 +191,9 @@ public class Checkpoints_GUI implements Listener {
 
                 int checkpointID = Integer.parseInt(ChatColor.stripColor(e.getCurrentItem().getItemMeta().getDisplayName()).replaceAll("Checkpoint #", ""));
                 main.getParkourHandler().removeCheckpointHolograms(parkour);
-                if(parkour.getCheckpoints().get(checkpointID - 1).getHologram() != null)
-                    parkour.getCheckpoints().get(checkpointID - 1).getHologram().delete();
+                if (parkour.getCheckpoints().get(checkpointID - 1).getHologram() != null) {
+                    de.oliver.fancyholograms.api.FancyHologramsPlugin.get().getHologramManager().removeHologram(parkour.getCheckpoints().get(checkpointID - 1).getHologram());
+                }
                 parkour.getCheckpoints().remove(checkpointID - 1);
 
                 Location loc = parkour.getCheckpointLocations().get(checkpointID - 1);

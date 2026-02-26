@@ -21,6 +21,20 @@ import java.util.Objects;
 public class TitleUtil implements Listener {
 
     private final Main main;
+
+    /** 5-arg sendTitle (title, subtitle, fadeIn, stay, fadeOut) - present on 1.11+; null on 1.8 */
+    private static final MethodHandle SEND_TITLE_FIVE;
+
+    static {
+        MethodHandle five = null;
+        try {
+            five = MethodHandles.lookup().findVirtual(Player.class, "sendTitle",
+                    MethodType.methodType(void.class, String.class, String.class, int.class, int.class, int.class));
+        } catch (NoSuchMethodException | IllegalAccessException ignored) {
+        }
+        SEND_TITLE_FIVE = five;
+    }
+
     public TitleUtil(Main main) {
         this.main = main;
     }
@@ -36,7 +50,7 @@ public class TitleUtil implements Listener {
     }
 
     public void sendEndTitle(Player player, Parkour parkour) {
-        if(parkour.isEndTitleEnabled()) {
+        if (parkour.isEndTitleEnabled()) {
             String title = main.getLanguageHandler().getMessage("Titles.End.Title")
                     .replaceAll("%parkour%", parkour.getName());
             String subtitle = main.getLanguageHandler().getMessage("Titles.End.Subtitle")
@@ -46,7 +60,7 @@ public class TitleUtil implements Listener {
     }
 
     public void sendCheckpointTitle(Player player, Parkour parkour, ParkourSession session) {
-        if(parkour.isCheckpointTitleEnabled()) {
+        if (parkour.isCheckpointTitleEnabled()) {
             String title = main.getLanguageHandler().getMessage("Titles.Checkpoint.Title")
                     .replaceAll("%checkpoint%", Integer.toString(session.getLastCheckpoint() + 1))
                     .replaceAll("%parkour%", parkour.getName());
@@ -58,79 +72,7 @@ public class TitleUtil implements Listener {
     }
 
     /**
-     * Check if the server is runnong on 1.11 or higher.
-     * Since in 1.11 you can change the timings.
-     */
-    private static final boolean supported = false;
-    /**
-     * EnumTitleAction
-     * Used for the fade in, stay and fade out feature of titles.
-     */
-    private static final Object TIMES;
-    private static final Object TITLE;
-    private static final Object SUBTITLE;
-    private static final Object CLEAR;
-
-    /**
-     * PacketPlayOutTitle Types: TITLE, SUBTITLE, ACTIONBAR, TIMES, CLEAR, RESET;
-     */
-    private static final MethodHandle PACKET;
-    /**
-     * ChatComponentText JSON message builder.
-     */
-    private static final MethodHandle CHAT_COMPONENT_TEXT;
-
-    static {
-        MethodHandle packetCtor = null;
-        MethodHandle chatComp = null;
-
-        Object times = null;
-        Object title = null;
-        Object subtitle = null;
-        Object clear = null;
-
-        Class<?> chatComponentText = ReflectionUtils.getNMSClass("ChatComponentText");
-        Class<?> packet = ReflectionUtils.getNMSClass("PacketPlayOutTitle");
-        Class<?> titleTypes = packet.getDeclaredClasses()[0];
-
-        for (Object type : titleTypes.getEnumConstants()) {
-            switch (type.toString()) {
-                case "TIMES":
-                    times = type;
-                    break;
-                case "TITLE":
-                    title = type;
-                    break;
-                case "SUBTITLE":
-                    subtitle = type;
-                    break;
-                case "CLEAR":
-                    clear = type;
-            }
-        }
-
-        MethodHandles.Lookup lookup = MethodHandles.lookup();
-        try {
-            chatComp = lookup.findConstructor(chatComponentText, MethodType.methodType(void.class, String.class));
-
-            packetCtor = lookup.findConstructor(packet,
-                    MethodType.methodType(void.class, titleTypes,
-                            ReflectionUtils.getNMSClass("IChatBaseComponent"), int.class, int.class, int.class));
-        } catch (NoSuchMethodException | IllegalAccessException e) {
-            e.printStackTrace();
-        }
-
-        TITLE = title;
-        SUBTITLE = subtitle;
-        TIMES = times;
-        CLEAR = clear;
-
-        PACKET = packetCtor;
-        CHAT_COMPONENT_TEXT = chatComp;
-    }
-
-    /**
-     * Sends a title message with title and subtitle to a player.
+     * Sends a title message with title and subtitle to a player using the Bukkit API (1.11+).
      *
      * @param player   the player to send the title to.
      * @param fadeIn   the amount of ticks for title to fade in.
@@ -138,29 +80,22 @@ public class TitleUtil implements Listener {
      * @param fadeOut  the amount of ticks for the title to fade out.
      * @param title    the title message.
      * @param subtitle the subtitle message.
-     * @see #clearTitle(Player)
-     * @since 1.0.0
      */
     public static void sendTitle(Player player,
                                  int fadeIn, int stay, int fadeOut,
                                  String title, String subtitle) {
         Objects.requireNonNull(player, "Cannot send title to null player");
         if (title == null && subtitle == null) return;
-
+        String t = title != null ? ChatColor.translateAlternateColorCodes('&', title) : "";
+        String s = subtitle != null ? ChatColor.translateAlternateColorCodes('&', subtitle) : "";
         try {
-            Object timesPacket = PACKET.invoke(TIMES, CHAT_COMPONENT_TEXT.invoke(title), fadeIn, stay, fadeOut);
-            ReflectionUtils.sendPacket(player, timesPacket);
-
-            if (title != null) {
-                Object titlePacket = PACKET.invoke(TITLE, CHAT_COMPONENT_TEXT.invoke(title), fadeIn, stay, fadeOut);
-                ReflectionUtils.sendPacket(player, titlePacket);
+            if (SEND_TITLE_FIVE != null) {
+                SEND_TITLE_FIVE.invoke(player, t, s, fadeIn, stay, fadeOut);
+            } else {
+                player.sendTitle(t, s);
             }
-            if (subtitle != null) {
-                Object subtitlePacket = PACKET.invoke(SUBTITLE, CHAT_COMPONENT_TEXT.invoke(subtitle), fadeIn, stay, fadeOut);
-                ReflectionUtils.sendPacket(player, subtitlePacket);
-            }
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
+        } catch (Throwable e) {
+            player.sendTitle(t, s);
         }
     }
 
@@ -213,23 +148,10 @@ public class TitleUtil implements Listener {
      * Clears the title and subtitle message from the player's screen.
      *
      * @param player the player to clear the title from.
-     * @since 1.0.0
      */
     public static void clearTitle(Player player) {
         Objects.requireNonNull(player, "Cannot clear title from null player");
-        if (supported) {
-            player.resetTitle();
-            return;
-        }
-        Object clearPacket = null;
-
-        try {
-            clearPacket = PACKET.invoke(CLEAR, null, -1, -1, -1);
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-
-        ReflectionUtils.sendPacket(player, clearPacket);
+        player.resetTitle();
     }
 
     /**
@@ -249,7 +171,10 @@ public class TitleUtil implements Listener {
                 "" : StringUtils.replace(ChatColor.translateAlternateColorCodes('&', footer), "%player%", player.getDisplayName());
 
         try {
-            Method chatComponentBuilderMethod = ReflectionUtils.getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", String.class);
+            if (ReflectionUtils.VERSION.isEmpty()) return;
+            Class<?> icbc = ReflectionUtils.getNMSClass("IChatBaseComponent");
+            if (icbc == null) return;
+            Method chatComponentBuilderMethod = icbc.getDeclaredClasses()[0].getMethod("a", String.class);
             Object tabHeader = chatComponentBuilderMethod.invoke(null, "{\"text\":\"" + header + "\"}");
             Object tabFooter = chatComponentBuilderMethod.invoke(null, "{\"text\":\"" + footer + "\"}");
             Object packet = ReflectionUtils.getNMSClass("PacketPlayOutPlayerListHeaderFooter").getConstructor().newInstance();

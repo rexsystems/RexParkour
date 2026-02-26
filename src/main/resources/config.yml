@@ -7,7 +7,7 @@
 
 
 # CHECK UPDATES
-CheckUpdates: true
+CheckUpdates: false
 
 
 # LANGUAGE OF THE PLUGIN

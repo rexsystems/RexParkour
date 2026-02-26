@@ -15,8 +15,9 @@ import me.davidml16.aparkour.placeholders.PlaceholderHook;
 import me.davidml16.aparkour.tasks.HologramTask;
 import me.davidml16.aparkour.tasks.ReturnTask;
 import me.davidml16.aparkour.utils.*;
-import me.filoghost.holographicdisplays.api.HolographicDisplaysAPI;
-import me.filoghost.holographicdisplays.api.hologram.Hologram;
+import de.oliver.fancyholograms.api.FancyHologramsPlugin;
+import de.oliver.fancyholograms.api.HologramManager;
+import de.oliver.fancyholograms.api.hologram.Hologram;
 import net.milkbowl.vault.chat.Chat;
 import org.bukkit.Bukkit;
 import org.bukkit.command.ConsoleCommandSender;
@@ -94,8 +95,8 @@ public class Main extends JavaPlugin {
 
         hologramsEnabled = getConfig().getBoolean("Hologram.Enabled");
         if (isHologramsEnabled()) {
-            if (!Bukkit.getPluginManager().isPluginEnabled("HolographicDisplays")) {
-                getLogger().severe("*** HolographicDisplays is not installed or not enabled. ***");
+            if (!Bukkit.getPluginManager().isPluginEnabled("FancyHolograms")) {
+                getLogger().severe("*** FancyHolograms is not installed or not enabled. ***");
                 getLogger().severe("*** This plugin will be disabled. ***");
                 setEnabled(false);
                 return;
@@ -210,6 +211,7 @@ public class Main extends JavaPlugin {
         log.sendMessage(ColorManager.translate("  &eAParkour Enabled!"));
         log.sendMessage(ColorManager.translate("    &aVersion: &b" + pdf.getVersion()));
         log.sendMessage(ColorManager.translate("    &aAuthor: &b" + pdf.getAuthors().get(0)));
+        log.sendMessage(ColorManager.translate("    &7Patched by nayskutzu"));
         log.sendMessage("");
 
         if(getConfig().getBoolean("CheckUpdates")) {
@@ -240,13 +242,17 @@ public class Main extends JavaPlugin {
         log.sendMessage(ColorManager.translate("  &eAParkour Disabled!"));
         log.sendMessage(ColorManager.translate("    &aVersion: &b" + pdf.getVersion()));
         log.sendMessage(ColorManager.translate("    &aAuthor: &b" + pdf.getAuthors().get(0)));
+        log.sendMessage(ColorManager.translate("    &7Patched by nayskutzu"));
         log.sendMessage("");
 
         pluginManager.removePlayersFromParkour();
 
-        if(isHologramsEnabled()) {
-            for (Hologram hologram : HolographicDisplaysAPI.get(this).getHolograms()) {
-                hologram.delete();
+        if (isHologramsEnabled()) {
+            HologramManager manager = FancyHologramsPlugin.get().getHologramManager();
+            for (Hologram h : manager.getHolograms()) {
+                if (h.getData().getName().startsWith("aparkour_")) {
+                    manager.removeHologram(h);
+                }
             }
         }
 

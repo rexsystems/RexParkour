@@ -38,7 +38,8 @@ public final class NBTEditor {
     private static final MinecraftVersion LOCAL_VERSION;
 
     static {
-        VERSION = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
+        String[] parts = Bukkit.getServer().getClass().getPackage().getName().split("\\.");
+        VERSION = parts.length > 3 ? parts[3] : "";
         LOCAL_VERSION = MinecraftVersion.get( VERSION );
 
         classCache = new HashMap<>();

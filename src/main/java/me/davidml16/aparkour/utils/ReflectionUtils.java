@@ -52,29 +52,37 @@ public class ReflectionUtils {
      * but in 1.14 it's in {@code net.minecraft.server.v1_14_R1}
      * In order to maintain cross-version compatibility we cannot import these classes.
      */
-    public static final String VERSION = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
-    public static final String CRAFTBUKKIT = "org.bukkit.craftbukkit." + VERSION + '.';
-    public static final String NMS = "net.minecraft.server." + VERSION + '.';
+    public static final String VERSION;
+    static {
+        String pkg = Bukkit.getServer().getClass().getPackage().getName();
+        String[] parts = pkg.split("\\.");
+        VERSION = (parts != null && parts.length > 3) ? parts[3] : "";
+    }
+    public static final String CRAFTBUKKIT = "org.bukkit.craftbukkit." + (VERSION.isEmpty() ? "" : VERSION + '.');
+    public static final String NMS = "net.minecraft.server." + (VERSION.isEmpty() ? "" : VERSION + '.');
 
     private static final MethodHandle PLAYER_CONNECTION;
     private static final MethodHandle GET_HANDLE;
     private static final MethodHandle SEND_PACKET;
 
     static {
-        Class<?> entityPlayer = getNMSClass("EntityPlayer");
-        Class<?> craftPlayer = getCraftClass("entity.CraftPlayer");
-        Class<?> playerConnection = getNMSClass("PlayerConnection");
-
-        MethodHandles.Lookup lookup = MethodHandles.lookup();
         MethodHandle sendPacket = null;
         MethodHandle getHandle = null;
         MethodHandle connection = null;
-        try {
-            connection = lookup.findGetter(entityPlayer, "playerConnection", playerConnection);
-            getHandle = lookup.findVirtual(craftPlayer, "getHandle", MethodType.methodType(entityPlayer));
-            sendPacket = lookup.findVirtual(playerConnection, "sendPacket", MethodType.methodType(void.class, getNMSClass("Packet")));
-        } catch (NoSuchMethodException | NoSuchFieldException | IllegalAccessException ex) {
-            ex.printStackTrace();
+        Class<?> entityPlayer = getNMSClass("EntityPlayer");
+        Class<?> craftPlayer = getCraftClass("entity.CraftPlayer");
+        Class<?> playerConnection = getNMSClass("PlayerConnection");
+        Class<?> packetClass = entityPlayer != null ? getNMSClass("Packet") : null;
+
+        if (entityPlayer != null && craftPlayer != null && playerConnection != null && packetClass != null) {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            try {
+                connection = lookup.findGetter(entityPlayer, "playerConnection", playerConnection);
+                getHandle = lookup.findVirtual(craftPlayer, "getHandle", MethodType.methodType(entityPlayer));
+                sendPacket = lookup.findVirtual(playerConnection, "sendPacket", MethodType.methodType(void.class, packetClass));
+            } catch (NoSuchMethodException | NoSuchFieldException | IllegalAccessException ex) {
+                ex.printStackTrace();
+            }
         }
 
         PLAYER_CONNECTION = connection;
@@ -107,6 +115,7 @@ public class ReflectionUtils {
      * @since 1.0.0
      */
     public static void sendPacket(Player player, Object packet) {
+        if (GET_HANDLE == null || PLAYER_CONNECTION == null || SEND_PACKET == null) return;
         CompletableFuture.runAsync(() -> {
             try {
                 Object handle = GET_HANDLE.invoke(player);
