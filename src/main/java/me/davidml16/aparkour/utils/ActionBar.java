@@ -10,9 +10,6 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
  * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
  * PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
@@ -21,220 +18,53 @@
  */
 package me.davidml16.aparkour.utils;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.Callable;
 
 /**
- * A reflection API for action bars in Minecraft.
- * Fully optimized - Supports 1.8.8+ and above.
- * Requires ReflectionUtils.
- * Messages are not colorized by default.
- * <p>
- * Action bars are text messages that appear above
- * the player's <a href="https://minecraft.gamepedia.com/Heads-up_display">hotbar</a>
- * Note that this is different than the text appeared when switching between items.
- * Those messages show the item's name and are different from action bars.
- * The only natural way of displaying action bars is when mounting.
- * <p>
- * Action bars cannot fade or stay like titles.
- * For static Action bars you'll need to send the packet every
- * 2 seconds (40 ticks) for it to stay on the screen without fading.
- * <p>
- * PacketPlayOutTitle: https://wiki.vg/Protocol#Title
- *
- * @author Crypto Morin
- * @version 2.0.0
- * @see ReflectionUtils
+ * Action bar utility using Paper's Adventure API (1.21+).
+ * Messages support legacy color codes (§ or &).
  */
 public class ActionBar {
-	private static final boolean sixteen = Material.getMaterial("LODESTONE") != null;
-	private static final boolean spigot;
-	/**
-	 * ChatComponentText JSON message builder.
-	 */
-	private static final MethodHandle chatComponentText;
-	/**
-	 * PacketPlayOutChat
-	 */
-	private static final MethodHandle packetPlayOutChat;
-	/**
-	 * GAME_INFO enum constant.
-	 */
-	private static final Object chatMessageType;
 
-	static {
-		boolean exists = false;
-		if (Material.getMaterial("KNOWLEDGE_BOOK") != null) {
-			try {
-				Class.forName("org.spigotmc.SpigotConfig");
-				exists = true;
-			} catch (ClassNotFoundException ignored) {
-			}
-		}
-		spigot = exists;
-	}
-
-	static {
-		MethodHandle packet = null;
-		MethodHandle chatComp = null;
-		Object chatMsgType = null;
-
-		if (!spigot) {
-			MethodHandles.Lookup lookup = MethodHandles.lookup();
-			Class<?> packetPlayOutChatClass = ReflectionUtils.getNMSClass("PacketPlayOutChat");
-			Class<?> iChatBaseComponentClass = ReflectionUtils.getNMSClass("IChatBaseComponent");
-
-			try {
-				// Game Info Message Type
-				Class<?> chatMessageTypeClass = Class.forName(ReflectionUtils.NMS + "ChatMessageType");
-
-				// Packet Constructor
-				MethodType type;
-				if (sixteen) type = MethodType.methodType(void.class, iChatBaseComponentClass, chatMessageTypeClass, UUID.class);
-				else type = MethodType.methodType(void.class, iChatBaseComponentClass, chatMessageTypeClass);
-
-				for (Object obj : chatMessageTypeClass.getEnumConstants()) {
-					String name = obj.toString();
-					if (name.equals("GAME_INFO") || name.equalsIgnoreCase("ACTION_BAR")) {
-						chatMsgType = obj;
-						break;
-					}
-				}
-
-				// JSON Message Builder
-				Class<?> chatComponentTextClass = ReflectionUtils.getNMSClass("ChatComponentText");
-				chatComp = lookup.findConstructor(chatComponentTextClass, MethodType.methodType(void.class, String.class));
-
-				packet = lookup.findConstructor(packetPlayOutChatClass, type);
-			} catch (NoSuchMethodException | IllegalAccessException | ClassNotFoundException ignored) {
-				try {
-					// Game Info Message Type
-					chatMsgType = (byte) 2;
-
-					// JSON Message Builder
-					Class<?> chatComponentTextClass = ReflectionUtils.getNMSClass("ChatComponentText");
-					chatComp = lookup.findConstructor(chatComponentTextClass, MethodType.methodType(void.class, String.class));
-
-					// Packet Constructor
-					packet = lookup.findConstructor(packetPlayOutChatClass, MethodType.methodType(void.class, iChatBaseComponentClass, byte.class));
-				} catch (NoSuchMethodException | IllegalAccessException ex) {
-					ex.printStackTrace();
-				}
-			}
-		}
-
-		chatMessageType = chatMsgType;
-		chatComponentText = chatComp;
-		packetPlayOutChat = packet;
-	}
+	private static final LegacyComponentSerializer LEGACY_SECTION = LegacyComponentSerializer.legacySection();
+	private static final LegacyComponentSerializer LEGACY_AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
 
 	/**
 	 * Sends an action bar to a player.
-	 *
-	 * @param player  the player to send the action bar to.
-	 * @param message the message to send.
-	 * @see #sendActionBar(JavaPlugin, Player, String, long)
-	 * @since 1.0.0
+	 * Safe to call from async; sends on main thread.
 	 */
 	public static void sendActionBar(Player player, String message) {
 		Objects.requireNonNull(player, "Cannot send action bar to null player");
 		if (message == null) return;
 
-		// NMS not available (e.g. Paper 1.21) - try Paper Adventure API
-		if (chatComponentText == null || packetPlayOutChat == null) {
-			sendActionBarPaper(player, message);
-			return;
-		}
+		Component component = message.contains("&") && !message.contains("§")
+				? LEGACY_AMPERSAND.deserialize(message)
+				: LEGACY_SECTION.deserialize(message);
 
-		try {
-			Object component = chatComponentText.invoke(message);
-			Object packet;
-			if (sixteen) packet = packetPlayOutChat.invoke(component, chatMessageType, player.getUniqueId());
-			else packet = packetPlayOutChat.invoke(component, chatMessageType);
-
-			ReflectionUtils.sendPacket(player, packet);
-		} catch (Throwable throwable) {
-			throwable.printStackTrace();
-		}
-	}
-
-	/** Fallback for Paper: sendActionBar via Adventure Component (reflection so 1.8 compiles). */
-	private static void sendActionBarPaper(Player player, String message) {
-		// Paper/Bukkit require player API calls on the main thread (timer runs async)
 		if (!Bukkit.isPrimaryThread()) {
 			JavaPlugin plugin = (JavaPlugin) Bukkit.getPluginManager().getPlugin("AParkour");
 			if (plugin != null) {
-				Bukkit.getScheduler().runTask(plugin, () -> sendActionBarPaperSync(player, message));
+				Bukkit.getScheduler().runTask(plugin, () -> player.sendActionBar(component));
 			} else {
-				sendActionBarPaperSync(player, message);
+				player.sendActionBar(component);
 			}
 			return;
 		}
-		sendActionBarPaperSync(player, message);
+		player.sendActionBar(component);
 	}
 
-	private static void sendActionBarPaperSync(Player player, String message) {
-		try {
-			Class<?> componentClass = Class.forName("net.kyori.adventure.text.Component");
-			Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
-			// Try § (legacySection) first; if message uses & use legacyAmpersand
-			Object serializer = null;
-			try {
-				serializer = serializerClass.getMethod("legacySection").invoke(null);
-			} catch (NoSuchMethodException e) {
-				serializer = serializerClass.getMethod("legacyAmpersand").invoke(null);
-			}
-			Object component = serializer.getClass().getMethod("deserialize", String.class).invoke(serializer, message);
-			// Player extends Audience on Paper - sendActionBar(Component)
-			player.getClass().getMethod("sendActionBar", componentClass).invoke(player, component);
-		} catch (Throwable t) {
-			// If message uses & and legacySection failed, try legacyAmpersand
-			try {
-				Class<?> componentClass = Class.forName("net.kyori.adventure.text.Component");
-				Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
-				Object serializer = serializerClass.getMethod("legacyAmpersand").invoke(null);
-				Object component = serializer.getClass().getMethod("deserialize", String.class).invoke(serializer, message);
-				player.getClass().getMethod("sendActionBar", componentClass).invoke(player, component);
-			} catch (Throwable ignored) {
-				// Paper API not available - action bar skipped
-			}
-		}
-	}
-
-	/**
-	 * Sends an action bar all the online players.
-	 *
-	 * @param message the message to send.
-	 * @see #sendActionBar(Player, String)
-	 * @since 1.0.0
-	 */
 	public static void sendPlayersActionBar(String message) {
 		for (Player player : Bukkit.getOnlinePlayers()) sendActionBar(player, message);
 	}
 
-	/**
-	 * Sends an action bar to a player for a specific amount of ticks.
-	 * Plugin instance should be changed in this method for the schedulers.
-	 * <p>
-	 * If the caller returns true, the action bar will continue.
-	 * If the caller returns false, action bar will not be sent anymore.
-	 *
-	 * @param player   the player to send the action bar to.
-	 * @param message  the message to send. The message will not be updated.
-	 * @param callable the condition for the action bar to continue.
-	 * @see #sendActionBar(JavaPlugin, Player, String, long)
-	 * @since 1.0.0
-	 */
 	public static void sendActionBarWhile(JavaPlugin plugin, Player player, String message, Callable<Boolean> callable) {
 		new BukkitRunnable() {
 			@Override
@@ -249,22 +79,9 @@ public class ActionBar {
 				}
 				sendActionBar(player, message);
 			}
-			// Re-sends the messages every 2 seconds so it doesn't go away from the player's screen.
 		}.runTaskTimerAsynchronously(plugin, 0L, 40L);
 	}
 
-	/**
-	 * Sends an action bar to a player for a specific amount of ticks.
-	 * <p>
-	 * If the caller returns true, the action bar will continue.
-	 * If the caller returns false, action bar will not be sent anymore.
-	 *
-	 * @param player   the player to send the action bar to.
-	 * @param message  the message to send. The message will be updated.
-	 * @param callable the condition for the action bar to continue.
-	 * @see #sendActionBarWhile(JavaPlugin, Player, String, Callable)
-	 * @since 1.0.0
-	 */
 	public static void sendActionBarWhile(JavaPlugin plugin, Player player, Callable<String> message, Callable<Boolean> callable) {
 		new BukkitRunnable() {
 			@Override
@@ -279,22 +96,11 @@ public class ActionBar {
 					ex.printStackTrace();
 				}
 			}
-			// Re-sends the messages every 2 seconds so it doesn't go away from the player's screen.
 		}.runTaskTimerAsynchronously(plugin, 0L, 40L);
 	}
 
-	/**
-	 * Sends an action bar to a player for a specific amount of ticks.
-	 *
-	 * @param player   the player to send the action bar to.
-	 * @param message  the message to send.
-	 * @param duration the duration to keep the action bar in ticks.
-	 * @see #sendActionBarWhile(JavaPlugin, Player, String, Callable)
-	 * @since 1.0.0
-	 */
 	public static void sendActionBar(JavaPlugin plugin, Player player, String message, long duration) {
 		if (duration < 1) return;
-
 		new BukkitRunnable() {
 			long repeater = duration;
 

@@ -23,8 +23,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.1</version>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <source>21</source>
+                    <target>21</target>
                 </configuration>
             </plugin>
             <plugin>
@@ -54,9 +54,9 @@
 
     <repositories>
         <repository>
-            <id>hpfxd-releases</id>
-            <name>hpfxd repo</name>
-            <url>https://repo.hpfxd.com/releases</url>
+            <id>papermc</id>
+            <name>Paper MC Repository</name>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
         <repository>
             <id>codemc-repo</id>
@@ -80,9 +80,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.hpfxd.pandaspigot</groupId>
-            <artifactId>pandaspigot-api</artifactId>
-            <version>1.8.8-R0.1-SNAPSHOT</version>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+            <version>1.21.4-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

@@ -1,8 +1,9 @@
 name: AParkour
 version: ${project.version}
+main: me.davidml16.aparkour.Main
+api-version: '1.21'
 author: DavidML16 (Patched by nayskutzu)
 description: Patched by nayskutzu
-main: me.davidml16.aparkour.Main
 softdepend: [FancyHolograms, PlaceholderAPI, Vault, Multiverse-Core]
 commands:
     aparkour:

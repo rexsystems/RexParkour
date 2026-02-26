@@ -50,8 +50,8 @@ CommandBlocker:
         - 'pk'
 
 
-# ENABLE HOLOGRAMS, YOU NEED DEPENDENCIES
-# RELOAD INTERVAL OF TOP HOLOGRAM AND TOP GUI
+# ENABLE HOLOGRAMS (requires FancyHolograms plugin)
+# Reload interval in seconds for top-times hologram and GUI
 Hologram:
     Enabled: true
     ReloadInterval: 120
@@ -89,14 +89,15 @@ ActionBarTimer:
 
 
 # PARKOUR ITEMS | IF YOU HAVE DISABLED, THE INVENTORY DON'T CLEAR
+# Material: Bukkit material name (e.g. NETHER_STAR, COMPASS) - required on 1.13+
 Items:
     Enabled: true
     Restart:
-        ID: 166
+        Material: NETHER_STAR
         Name: '&4&lRestart'
         Lore: '&7Return to the start of the course to start again!'
     Checkpoint:
-        ID: 148
+        Material: COMPASS
         Name: '&a&lCheckpoint'
         Lore: '&7Return to your last checkpoint of the course!'
 
