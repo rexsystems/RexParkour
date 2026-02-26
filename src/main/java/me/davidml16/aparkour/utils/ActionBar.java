@@ -148,6 +148,13 @@ public class ActionBar {
 	 */
 	public static void sendActionBar(Player player, String message) {
 		Objects.requireNonNull(player, "Cannot send action bar to null player");
+		if (message == null) return;
+
+		// NMS not available (e.g. Paper 1.21) - try Paper Adventure API
+		if (chatComponentText == null || packetPlayOutChat == null) {
+			sendActionBarPaper(player, message);
+			return;
+		}
 
 		try {
 			Object component = chatComponentText.invoke(message);
@@ -158,6 +165,49 @@ public class ActionBar {
 			ReflectionUtils.sendPacket(player, packet);
 		} catch (Throwable throwable) {
 			throwable.printStackTrace();
+		}
+	}
+
+	/** Fallback for Paper: sendActionBar via Adventure Component (reflection so 1.8 compiles). */
+	private static void sendActionBarPaper(Player player, String message) {
+		// Paper/Bukkit require player API calls on the main thread (timer runs async)
+		if (!Bukkit.isPrimaryThread()) {
+			JavaPlugin plugin = (JavaPlugin) Bukkit.getPluginManager().getPlugin("AParkour");
+			if (plugin != null) {
+				Bukkit.getScheduler().runTask(plugin, () -> sendActionBarPaperSync(player, message));
+			} else {
+				sendActionBarPaperSync(player, message);
+			}
+			return;
+		}
+		sendActionBarPaperSync(player, message);
+	}
+
+	private static void sendActionBarPaperSync(Player player, String message) {
+		try {
+			Class<?> componentClass = Class.forName("net.kyori.adventure.text.Component");
+			Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
+			// Try § (legacySection) first; if message uses & use legacyAmpersand
+			Object serializer = null;
+			try {
+				serializer = serializerClass.getMethod("legacySection").invoke(null);
+			} catch (NoSuchMethodException e) {
+				serializer = serializerClass.getMethod("legacyAmpersand").invoke(null);
+			}
+			Object component = serializer.getClass().getMethod("deserialize", String.class).invoke(serializer, message);
+			// Player extends Audience on Paper - sendActionBar(Component)
+			player.getClass().getMethod("sendActionBar", componentClass).invoke(player, component);
+		} catch (Throwable t) {
+			// If message uses & and legacySection failed, try legacyAmpersand
+			try {
+				Class<?> componentClass = Class.forName("net.kyori.adventure.text.Component");
+				Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
+				Object serializer = serializerClass.getMethod("legacyAmpersand").invoke(null);
+				Object component = serializer.getClass().getMethod("deserialize", String.class).invoke(serializer, message);
+				player.getClass().getMethod("sendActionBar", componentClass).invoke(player, component);
+			} catch (Throwable ignored) {
+				// Paper API not available - action bar skipped
+			}
 		}
 	}
 
