@@ -1,11 +1,11 @@
-name: AParkour
+name: RexParkour
 version: ${project.version}
-main: me.davidml16.aparkour.Main
+main: me.rexsystems.rexparkour.Main
 api-version: '1.21'
-author: DavidML16 (Patched by nayskutzu)
-description: Patched by nayskutzu
+author: RexSystems
+description: Parkour plugin for Lavand Network
 softdepend: [FancyHolograms, PlaceholderAPI, Vault, Multiverse-Core]
 commands:
-    aparkour:
+    rexparkour:
         description: Use this to see all commands.
-        aliases: [apk,pk]
+        aliases: [rpk,pk]

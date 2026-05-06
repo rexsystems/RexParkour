@@ -1,0 +1,57 @@
+package me.rexsystems.rexparkour.managers;
+
+import me.rexsystems.rexparkour.Main;
+import me.rexsystems.rexparkour.utils.MillisecondConverter;
+import org.bukkit.entity.Player;
+
+import java.util.HashMap;
+
+public class TimerManager {
+	
+	private final boolean actionBarEnabled;
+
+	private final Main main;
+
+	public TimerManager(Main main) {
+		this.main = main;
+		actionBarEnabled = main.getConfig().getBoolean("ActionBarTimer.Enabled");
+	}
+
+	public boolean isActionBarEnabled() {
+		return actionBarEnabled;
+	}
+
+	public boolean hasPlayerTimer(Player p) {
+		return main.getSessionHandler().getSession(p) != null;
+	}
+
+	public String millisToString(String format, long millis) {
+		MillisecondConverter converter = new MillisecondConverter(millis);
+		return format
+				.replaceAll("%hours%", String.valueOf(converter.getHours()))
+				.replaceAll("%minutes%", String.valueOf(converter.getMinutes()))
+				.replaceAll("%seconds%", String.valueOf(converter.getSeconds()))
+				.replaceAll("%milliseconds%", String.format("%03d", converter.getMilliseconds()));
+	}
+
+	public HashMap<String, String> getLastTimes(Player p) {
+		HashMap<String, String> times = new HashMap<>();
+		for (String parkour : main.getParkourHandler().getParkours().keySet()) {
+			long total = main.getPlayerDataHandler().getData(p).getLastTimes().get(parkour);
+			times.put(parkour, millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), total));
+		}
+
+		return times;
+	}
+
+	public HashMap<String, String> getBestTimes(Player p) {
+		HashMap<String, String> times = new HashMap<>();
+		for (String parkour : main.getParkourHandler().getParkours().keySet()) {
+			long total = main.getPlayerDataHandler().getData(p).getBestTimes().get(parkour);
+			times.put(parkour, millisToString(main.getLanguageHandler().getMessage("Timer.Formats.ParkourTimer"), total));
+		}
+
+		return times;
+	}
+
+}

@@ -1,0 +1,413 @@
+package me.rexsystems.rexparkour;
+
+import me.rexsystems.rexparkour.api.ParkourAPI;
+import me.rexsystems.rexparkour.commands.Command_AParkour;
+import me.rexsystems.rexparkour.commands.TabCompleter_AParkour;
+import me.rexsystems.rexparkour.data.CommandBlocker;
+import me.rexsystems.rexparkour.database.DatabaseHandler;
+import me.rexsystems.rexparkour.database.types.Database;
+import me.rexsystems.rexparkour.enums.CommandBlockType;
+import me.rexsystems.rexparkour.events.*;
+import me.rexsystems.rexparkour.gui.*;
+import me.rexsystems.rexparkour.handlers.*;
+import me.rexsystems.rexparkour.managers.*;
+import me.rexsystems.rexparkour.placeholders.PlaceholderHook;
+import me.rexsystems.rexparkour.tasks.HologramTask;
+import me.rexsystems.rexparkour.tasks.ReturnTask;
+import me.rexsystems.rexparkour.utils.*;
+import de.oliver.fancyholograms.api.FancyHologramsPlugin;
+import de.oliver.fancyholograms.api.HologramManager;
+import de.oliver.fancyholograms.api.hologram.Hologram;
+import net.milkbowl.vault.chat.Chat;
+import org.bukkit.Bukkit;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Collections;
+
+public class Main extends JavaPlugin {
+
+    public static ConsoleCommandSender log;
+    private static Main instance;
+
+    private PlayerStats_GUI statsGUI;
+    private MainConfig_GUI configGUI;
+    private WalkableBlocks_GUI walkableBlocksGUI;
+    private Rewards_GUI rewardsGUI;
+    private Checkpoints_GUI checkpointsGUI;
+    private Holograms_GUI hologramsGUI;
+    private Titles_GUI titlesGUI;
+    private Miscellaneous_GUI miscellaneousGUI;
+    private PlayParkour_GUI playParkourGUI;
+
+    private HologramTask hologramTask;
+
+    private TimerManager timerManager;
+    private StatsHologramManager statsHologramManager;
+    private TopHologramManager topHologramManager;
+    private PlateManager plateManager;
+    private PluginManager pluginManager;
+
+    private ParkourHandler parkourHandler;
+    private RewardHandler rewardHandler;
+    private CheckpointsHandler checkpointsHandler;
+    private LanguageHandler languageHandler;
+    private PlayerDataHandler playerDataHandler;
+    private DatabaseHandler databaseHandler;
+    private SessionHandler sessionHandler;
+    private LeaderboardHandler leaderboardHandler;
+
+    private SoundUtil soundUtil;
+    private LocationUtil locationUtil;
+    private TitleUtil titleUtil;
+
+    private ParkourItems parkourItems;
+
+    private CommandBlocker commandBlocker;
+
+    private ParkourAPI parkourAPI;
+
+    private boolean hologramsEnabled;
+    private boolean parkourItemsEnabled;
+    private boolean kickParkourOnFail;
+    private boolean joinByGUI;
+
+    private Chat chat;
+
+    public void onEnable() {
+        instance = this;
+        MetricsLite metrics = new MetricsLite(this, 6728);
+        log = Bukkit.getConsoleSender();
+
+        saveDefaultConfig();
+        try {
+            ConfigUpdater.update(this, "config.yml", new File(getDataFolder(), "config.yml"), Collections.emptyList());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        reloadConfig();
+
+        hologramsEnabled = getConfig().getBoolean("Hologram.Enabled");
+        if (isHologramsEnabled()) {
+            if (!Bukkit.getPluginManager().isPluginEnabled("FancyHolograms")) {
+                getLogger().severe("*** FancyHolograms is not installed or not enabled. ***");
+                getLogger().severe("*** This plugin will be disabled. ***");
+                setEnabled(false);
+                return;
+            }
+        }
+
+        parkourItems = new ParkourItems(this);
+        parkourItemsEnabled = getConfig().getBoolean("Items.Enabled");
+        if (parkourItemsEnabled) {
+            parkourItems.loadReturnItem();
+            parkourItems.loadCheckpointItem();
+        }
+
+        kickParkourOnFail = getConfig().getBoolean("KickParkourOnFail.Enabled");
+
+        joinByGUI = getConfig().getBoolean("JoinParkourByGUI");
+
+        languageHandler = new LanguageHandler(this, getConfig().getString("Language").toLowerCase());
+        languageHandler.pushMessages();
+
+        statsHologramManager = new StatsHologramManager(this);
+
+        checkpointsHandler = new CheckpointsHandler();
+
+        plateManager = new PlateManager();
+
+        parkourHandler = new ParkourHandler(this);
+        parkourHandler.loadParkours();
+        parkourHandler.loadHolograms();
+
+        rewardHandler = new RewardHandler(this);
+        rewardHandler.loadRewards();
+
+        databaseHandler = new DatabaseHandler(this);
+        databaseHandler.openConnection();
+        databaseHandler.getDatabase().loadTables();
+
+        playerDataHandler = new PlayerDataHandler(this);
+        sessionHandler = new SessionHandler(this);
+
+        leaderboardHandler = new LeaderboardHandler(this);
+
+        timerManager = new TimerManager(this);
+
+        pluginManager = new PluginManager(this);
+
+        statsGUI = new PlayerStats_GUI(this);
+
+        playParkourGUI = new PlayParkour_GUI(this);
+
+        configGUI = new MainConfig_GUI(this);
+        configGUI.loadGUI();
+
+        walkableBlocksGUI = new WalkableBlocks_GUI(this);
+        walkableBlocksGUI.loadGUI();
+
+        rewardsGUI = new Rewards_GUI(this);
+        rewardsGUI.loadGUI();
+
+        checkpointsGUI = new Checkpoints_GUI(this);
+        checkpointsGUI.loadGUI();
+
+        hologramsGUI = new Holograms_GUI(this);
+        hologramsGUI.loadGUI();
+
+        titlesGUI = new Titles_GUI(this);
+        titlesGUI.loadGUI();
+
+        miscellaneousGUI = new Miscellaneous_GUI(this);
+        miscellaneousGUI.loadGUI();
+
+        topHologramManager = new TopHologramManager(this, getConfig().getInt("Hologram.ReloadInterval"));
+        topHologramManager.loadTopHolograms();
+        topHologramManager.restartTimeLeft();
+
+        hologramTask = new HologramTask(this);
+        hologramTask.start();
+
+        ReturnTask returnTask = new ReturnTask(this);
+        returnTask.start();
+
+        soundUtil = new SoundUtil(this);
+        locationUtil = new LocationUtil(this);
+        titleUtil = new TitleUtil(this);
+
+        commandBlocker = new CommandBlocker();
+        commandBlocker.setCommands(getConfig().getStringList("CommandBlocker.Commands"));
+        commandBlocker.setType(CommandBlockType.valueOf(getConfig().getString("CommandBlocker.Type").toUpperCase()));
+
+        parkourAPI = new ParkourAPI();
+
+        registerEvents();
+        registerCommands();
+        RandomFirework.loadFireworks();
+
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            playerDataHandler.loadPlayerData(p);
+            databaseHandler.getDatabase().updatePlayerName(p);
+            statsHologramManager.loadStatsHolograms(p);
+        }
+
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new PlaceholderHook(this).register();
+        }
+
+        if (Bukkit.getPluginManager().isPluginEnabled("Vault")) {
+            setupChat();
+        }
+
+        PluginDescriptionFile pdf = getDescription();
+        log.sendMessage("");
+        log.sendMessage(ColorManager.translate("  &6&lAParkour &r&ehas been enabled."));
+        log.sendMessage(ColorManager.translate("    &7Version &f" + pdf.getVersion() + " &7| &7Author &f" + pdf.getAuthors().get(0)));
+        log.sendMessage(ColorManager.translate("    &7Patched for 1.21 & FancyHolograms by &fnayskutzu"));
+        log.sendMessage("");
+
+        if(getConfig().getBoolean("CheckUpdates")) {
+            Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+                try {
+                    new UpdateChecker(this).getVersion(version -> {
+                        Main.log.sendMessage(ColorManager.translate(""));
+                        Main.log.sendMessage(ColorManager.translate("  &eAParkour checking updates:"));
+                        if (getDescription().getVersion().equalsIgnoreCase(version)) {
+                            Main.log.sendMessage(ColorManager.translate("    &cNo update found!"));
+                            Main.log.sendMessage(ColorManager.translate(""));
+                        } else {
+                            Main.log.sendMessage(ColorManager.translate("    &aNew update found! [" + version + "]"));
+                            Main.log.sendMessage(ColorManager.translate(""));
+                        }
+                    });
+                } catch (Exception e) {
+                    Main.log.sendMessage(ColorManager.translate("    &cCould not proceed update-checking"));
+                    Main.log.sendMessage(ColorManager.translate(""));
+                }
+            });
+        }
+    }
+
+    public void onDisable() {
+        PluginDescriptionFile pdf = getDescription();
+        log.sendMessage("");
+        log.sendMessage(ColorManager.translate("  &6&lAParkour &r&ehas been disabled."));
+        log.sendMessage(ColorManager.translate("    &7Version &f" + pdf.getVersion()));
+        log.sendMessage("");
+
+        pluginManager.removePlayersFromParkour();
+
+        if (isHologramsEnabled()) {
+            HologramManager manager = FancyHologramsPlugin.get().getHologramManager();
+            for (Hologram h : manager.getHolograms()) {
+                if (h.getData().getName().startsWith("aparkour_")) {
+                    manager.removeHologram(h);
+                }
+            }
+        }
+
+        hologramTask.stop();
+        databaseHandler.getDatabase().close();
+    }
+
+    private void setupChat() {
+        try {
+            RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
+            chat = rsp.getProvider();
+        } catch (NullPointerException e) {
+            chat = null;
+        }
+    }
+
+    public Chat getChat() { return chat; }
+
+    public boolean vaultEnabled() { return chat != null && getConfig().getBoolean("UseVaultInHolograms"); }
+
+    public static Main getInstance() { return instance; }
+
+    public PlayerStats_GUI getStatsGUI() {
+        return statsGUI;
+    }
+
+    public PlayParkour_GUI getPlayParkourGUI() { return playParkourGUI; }
+
+    public MainConfig_GUI getConfigGUI() {
+        return configGUI;
+    }
+
+    public WalkableBlocks_GUI getWalkableBlocksGUI() {
+        return walkableBlocksGUI;
+    }
+
+    public Rewards_GUI getRewardsGUI() {
+        return rewardsGUI;
+    }
+
+    public Checkpoints_GUI getCheckpointsGUI() {
+        return checkpointsGUI;
+    }
+
+    public Holograms_GUI getHologramsGUI() { return hologramsGUI; }
+
+    public Titles_GUI getTitlesGUI() { return titlesGUI; }
+
+    public Miscellaneous_GUI getMiscellaneousGUI() { return miscellaneousGUI; }
+
+    public TimerManager getTimerManager() {
+        return timerManager;
+    }
+
+    public StatsHologramManager getStatsHologramManager() {
+        return statsHologramManager;
+    }
+
+    public TopHologramManager getTopHologramManager() {
+        return topHologramManager;
+    }
+
+    public PlateManager getPlateManager() {
+        return plateManager;
+    }
+
+    public ParkourHandler getParkourHandler() {
+        return parkourHandler;
+    }
+
+    public SessionHandler getSessionHandler() { return sessionHandler; }
+
+    public PluginManager getPluginManager() { return pluginManager; }
+
+    public LanguageHandler getLanguageHandler() {
+        return languageHandler;
+    }
+
+    public PlayerDataHandler getPlayerDataHandler() {
+        return playerDataHandler;
+    }
+
+    public Database getDatabaseHandler() {
+        return databaseHandler.getDatabase();
+    }
+
+    public DatabaseHandler getStorage() { return databaseHandler; }
+
+    public RewardHandler getRewardHandler() {
+        return rewardHandler;
+    }
+
+    public CheckpointsHandler getCheckpointsHandler() {
+        return checkpointsHandler;
+    }
+
+    public LeaderboardHandler getLeaderboardHandler() { return leaderboardHandler; }
+
+    public HologramTask getHologramTask() {
+        return hologramTask;
+    }
+
+    public boolean isHologramsEnabled() {
+        return hologramsEnabled;
+    }
+
+    public void setHologramsEnabled(boolean hologramsEnabled) {
+        this.hologramsEnabled = hologramsEnabled;
+    }
+
+    public boolean isParkourItemsEnabled() {
+        return parkourItemsEnabled;
+    }
+
+    public void setParkourItemsEnabled(boolean parkourItemsEnabled) {
+        this.parkourItemsEnabled = parkourItemsEnabled;
+    }
+
+    public boolean isKickParkourOnFail() { return kickParkourOnFail; }
+
+    public void setKickParkourOnFail(boolean kickParkourOnFail) { this.kickParkourOnFail = kickParkourOnFail; }
+
+    public boolean isJoinByGUI() { return joinByGUI; }
+
+    public void setJoinByGUI(boolean joinByGUI) { this.joinByGUI = joinByGUI; }
+
+    public ParkourItems getParkourItems() {
+        return parkourItems;
+    }
+
+    public SoundUtil getSoundUtil() { return soundUtil; }
+
+    public LocationUtil getLocationUtil() { return locationUtil; }
+
+    public TitleUtil getTitleUtil() { return titleUtil; }
+
+    public CommandBlocker getCommandBlocker() { return commandBlocker; }
+
+    public ParkourAPI getParkourAPI() { return parkourAPI; }
+
+    private void registerCommands() {
+        getCommand("rexparkour").setExecutor(new Command_AParkour(this));
+        getCommand("rexparkour").setTabCompleter(new TabCompleter_AParkour(this));
+    }
+
+    private void registerEvents() {
+        Bukkit.getPluginManager().registerEvents(new Event_Click(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_PlateStart(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_PlateEnd(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_PlateCheckpoint(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_Fall(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_Void(this), this);
+        Bukkit.getPluginManager().registerEvents(new Event_Others(this), this);
+
+        if(!Bukkit.getBukkitVersion().contains("1.8")) {
+            Bukkit.getPluginManager().registerEvents(new Event_Swap(this), this);
+        }
+
+    }
+
+}
